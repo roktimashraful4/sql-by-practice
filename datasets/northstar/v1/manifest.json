@@ -1,0 +1,37 @@
+{
+  "datasetId": "northstar",
+  "version": "1.0.0",
+  "variant": "mini",
+  "datasetKey": "northstar@1.0.0/mini",
+  "engines": {
+    "authoritative": "PostgreSQL 19.0 via PGlite 0.6.1",
+    "compatibility": "PostgreSQL 16.15"
+  },
+  "timezone": "UTC",
+  "currency": "USD",
+  "as_of": "2026-04-01T00:00:00Z",
+  "seed": "hand-authored (no generator)",
+  "rowCounts": {
+    "customers": 8,
+    "categories": 4,
+    "products": 10,
+    "orders": 12,
+    "order_items": 17,
+    "payments": 12,
+    "refunds": 3,
+    "support_tickets": 6,
+    "warehouses": 2,
+    "inventory": 12
+  },
+  "sha256": {
+    "schema.sql": "89d340279b97340254af1112f42b2caea3d717efd881a8f0b36eafb82ba12aee",
+    "seed-mini.sql": "efe4900cf15cd8eaf182adc690d1711e6b78fe7a5524865afc1679cd60235fbc",
+    "labs.sql": "5e8f2caac508b982b94324365be047cd37dada32201fc46ad4bec36fdcff0ba2"
+  },
+  "license": "CC0-1.0",
+  "executionTargets": [
+    "browser-pglite",
+    "local-postgres"
+  ],
+  "status": "draft \u2014 may change before Book 01 edition 1 is published; bump version on any change after publication"
+}

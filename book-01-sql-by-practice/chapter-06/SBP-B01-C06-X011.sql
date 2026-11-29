@@ -1,0 +1,9 @@
+-- SBP-B01-C06-X011
+-- SQL by Practice, Book 01 · Chapter 06
+-- worked example: January with a half-open range
+
+SELECT order_id, ordered_at
+FROM orders
+WHERE ordered_at >= '2026-01-01 00:00:00+00'
+  AND ordered_at <  '2026-02-01 00:00:00+00'
+ORDER BY ordered_at, order_id;
