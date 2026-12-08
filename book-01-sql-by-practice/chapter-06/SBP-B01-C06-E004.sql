@@ -1,6 +1,6 @@
 -- SBP-B01-C06-E004
 -- SQL by Practice, Book 01 · Chapter 06
--- exercise solution
+-- exercise solution: Trimmed names
 
 SELECT signup_id,
        TRIM(raw_name)         AS name,

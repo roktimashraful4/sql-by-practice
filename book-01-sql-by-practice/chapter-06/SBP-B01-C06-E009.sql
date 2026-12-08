@@ -1,6 +1,6 @@
 -- SBP-B01-C06-E009
 -- SQL by Practice, Book 01 · Chapter 06
--- exercise solution
+-- exercise solution: Dates for the New York team
 
 SELECT order_id,
        ordered_at,

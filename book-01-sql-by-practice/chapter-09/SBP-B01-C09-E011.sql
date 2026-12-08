@@ -1,6 +1,6 @@
 -- SBP-B01-C09-E011
 -- SQL by Practice, Book 01 · Chapter 09
--- exercise solution
+-- exercise solution: Who got which campaign
 
 SELECT COALESCE(s.email, u.email) AS email,
        COUNT(s.send_id) > 0       AS in_spring,

@@ -1,6 +1,6 @@
 -- SBP-B01-C05-E008
 -- SQL by Practice, Book 01 · Chapter 05
--- exercise solution
+-- exercise solution: The second page of orders
 
 SELECT order_id, ordered_at, status
 FROM orders

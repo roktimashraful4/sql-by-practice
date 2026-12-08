@@ -1,6 +1,6 @@
 -- SBP-B01-C09-E002
 -- SQL by Practice, Book 01 · Chapter 09
--- exercise solution
+-- exercise solution: Every customer, with or without orders
 
 SELECT c.customer_id, c.name, o.order_id
 FROM customers AS c

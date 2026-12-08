@@ -1,6 +1,6 @@
 -- SBP-B01-C09-E012
 -- SQL by Practice, Book 01 · Chapter 09
--- exercise solution
+-- exercise solution: Products per category, including empty ones
 
 SELECT cat.category_id,
        cat.name AS category_name,

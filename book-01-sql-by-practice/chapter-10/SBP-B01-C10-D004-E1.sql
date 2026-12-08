@@ -1,6 +1,6 @@
 -- SBP-B01-C10-D004-E1
 -- SQL by Practice, Book 01 · Chapter 10
--- SQL Detective evidence: Customers with five orders
+-- SQL Detective evidence: Alice's six orders
 
 SELECT o.customer_id, COUNT(*) AS orders
 FROM orders AS o

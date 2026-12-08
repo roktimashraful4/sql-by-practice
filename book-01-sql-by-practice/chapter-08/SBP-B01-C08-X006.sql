@@ -4,7 +4,8 @@
 
 SELECT customer_id,
        COUNT(*) AS orders,
-       SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) AS canceled_orders
+       SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END)
+           AS canceled_orders
 FROM orders
 GROUP BY customer_id
 ORDER BY customer_id;

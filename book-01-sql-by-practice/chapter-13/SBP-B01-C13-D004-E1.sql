@@ -11,6 +11,7 @@ WITH order_values AS (
 )
 SELECT customer_id, order_id,
        ROUND(100.0 * order_value
-             / SUM(order_value) OVER (PARTITION BY order_id), 1) AS share_pct
+             / SUM(order_value) OVER (PARTITION BY order_id), 1)
+         AS share_pct
 FROM order_values
 ORDER BY customer_id, order_id;

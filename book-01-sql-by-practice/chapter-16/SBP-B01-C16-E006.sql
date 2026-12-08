@@ -1,6 +1,6 @@
 -- SBP-B01-C16-E006
 -- SQL by Practice, Book 01 · Chapter 16
--- exercise solution
+-- exercise solution: The report, by category
 
 WITH category_names AS (
     SELECT category_id, name AS category FROM categories
@@ -20,7 +20,8 @@ category_sales AS (
 SELECT cn.category,
        COALESCE(cs.gross_value, 0.00) AS gross_value,
        ROUND(100.0 * COALESCE(cs.gross_value, 0.00)
-             / SUM(COALESCE(cs.gross_value, 0.00)) OVER (), 1) AS share_pct
+             / SUM(COALESCE(cs.gross_value, 0.00)) OVER (), 1)
+           AS share_pct
 FROM category_names AS cn
 LEFT JOIN category_sales AS cs
   ON cs.category_id = cn.category_id

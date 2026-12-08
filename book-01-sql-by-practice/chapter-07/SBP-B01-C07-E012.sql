@@ -1,6 +1,6 @@
 -- SBP-B01-C07-E012
 -- SQL by Practice, Book 01 · Chapter 07
--- exercise solution
+-- exercise solution: Nothing to count
 
 SELECT COUNT(*)                  AS refund_count,
        SUM(amount)               AS refunded,

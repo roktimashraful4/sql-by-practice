@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E009
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: Number each customer's orders
 
 SELECT customer_id, order_id,
        ROW_NUMBER() OVER (PARTITION BY customer_id

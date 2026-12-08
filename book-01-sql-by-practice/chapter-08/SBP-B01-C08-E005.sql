@@ -1,6 +1,6 @@
 -- SBP-B01-C08-E005
 -- SQL by Practice, Book 01 · Chapter 08
--- exercise solution
+-- exercise solution: Quantity labels
 
 SELECT item_id,
        quantity,

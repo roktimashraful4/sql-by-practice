@@ -1,6 +1,6 @@
 -- SBP-B01-C12-E005
 -- SQL by Practice, Book 01 · Chapter 12
--- exercise solution
+-- exercise solution: Count both ways
 
 SELECT (SELECT COUNT(*)
         FROM (SELECT email FROM spring_campaign

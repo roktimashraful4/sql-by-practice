@@ -1,6 +1,6 @@
 -- SBP-B01-C14-E004
 -- SQL by Practice, Book 01 · Chapter 14
--- exercise solution
+-- exercise solution: Refused: the key
 -- This statement is expected to FAIL; the book shows the error it raises.
 
 -- Setup: earlier steps this one depends on. Run in a scratch database or

@@ -1,6 +1,6 @@
 -- SBP-B01-C08-E007
 -- SQL by Practice, Book 01 · Chapter 08
--- exercise solution
+-- exercise solution: Paid orders per customer
 
 SELECT customer_id,
        COUNT(*) AS orders,

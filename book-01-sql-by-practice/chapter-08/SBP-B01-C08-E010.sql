@@ -1,6 +1,6 @@
 -- SBP-B01-C08-E010
 -- SQL by Practice, Book 01 · Chapter 08
--- exercise solution
+-- exercise solution: Products per price band
 
 SELECT CASE
            WHEN price IS NULL THEN 'unpriced'

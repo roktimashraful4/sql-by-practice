@@ -11,7 +11,8 @@ SELECT c.customer_id,
 FROM customers AS c
 JOIN (SELECT customer_id,
              COUNT(*) AS tickets,
-             SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_tickets
+             SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END)
+                 AS open_tickets
       FROM support_tickets
       GROUP BY customer_id) AS tk
   ON tk.customer_id = c.customer_id

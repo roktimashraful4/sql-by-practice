@@ -1,6 +1,6 @@
 -- SBP-B01-C11-E003
 -- SQL by Practice, Book 01 · Chapter 11
--- exercise solution
+-- exercise solution: Customers who haven't ordered
 
 SELECT c.customer_id, c.name
 FROM customers AS c

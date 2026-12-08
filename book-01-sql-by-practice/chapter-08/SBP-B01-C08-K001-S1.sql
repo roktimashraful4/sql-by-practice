@@ -10,7 +10,8 @@ SELECT p.category_id,
            AS big_ticket_value,
        ROUND(100.0 * SUM(CASE WHEN oi.unit_price >= 100
                               THEN oi.quantity * oi.unit_price ELSE 0 END)
-                   / SUM(oi.quantity * oi.unit_price), 1) AS big_ticket_pct
+                   / SUM(oi.quantity * oi.unit_price), 1)
+           AS big_ticket_pct
 FROM order_items AS oi
 JOIN orders   AS o ON o.order_id   = oi.order_id
 JOIN products AS p ON p.product_id = oi.product_id

@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E011
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Tickets per customer
 
 SELECT c.customer_id, c.name,
        COUNT(t.ticket_id) AS tickets

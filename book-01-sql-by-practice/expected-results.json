@@ -5413,7 +5413,7 @@
    ]
   ],
   "pre": [],
-  "sql": "SELECT customer_id,\n       COUNT(*) AS orders,\n       SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) AS canceled_orders\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+  "sql": "SELECT customer_id,\n       COUNT(*) AS orders,\n       SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END)\n           AS canceled_orders\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
  },
  "SBP-B01-C08-X007": {
   "columns": [
@@ -5722,7 +5722,7 @@
    ]
   ],
   "pre": [],
-  "sql": "SELECT product_id,\n       name,\n       CASE WHEN price IS NULL THEN 'needs price' ELSE 'ok' END AS price_note\nFROM products\nORDER BY product_id;"
+  "sql": "SELECT product_id,\n       name,\n       CASE WHEN price IS NULL THEN 'needs price' ELSE 'ok' END\n           AS price_note\nFROM products\nORDER BY product_id;"
  },
  "SBP-B01-C08-E007": {
   "columns": [
@@ -5789,7 +5789,7 @@
    ]
   ],
   "pre": [],
-  "sql": "SELECT date_trunc('month', ordered_at) AS month_start,\n       COUNT(*) AS orders,\n       SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) AS canceled_orders\nFROM orders\nGROUP BY date_trunc('month', ordered_at)\nORDER BY month_start;"
+  "sql": "SELECT date_trunc('month', ordered_at) AS month_start,\n       COUNT(*) AS orders,\n       SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END)\n           AS canceled_orders\nFROM orders\nGROUP BY date_trunc('month', ordered_at)\nORDER BY month_start;"
  },
  "SBP-B01-C08-E009": {
   "columns": [
@@ -5966,7 +5966,7 @@
    ]
   ],
   "pre": [],
-  "sql": "SELECT SUM(CASE WHEN status = 'succeeded' THEN 1 ELSE 0 END) AS successful,\n       COUNT(*) AS attempts,\n       ROUND(100.0 * SUM(CASE WHEN status = 'succeeded'\n                              THEN 1 ELSE 0 END)\n             / COUNT(*), 1) AS success_pct\nFROM payments;"
+  "sql": "SELECT SUM(CASE WHEN status = 'succeeded' THEN 1 ELSE 0 END)\n           AS successful,\n       COUNT(*) AS attempts,\n       ROUND(100.0 * SUM(CASE WHEN status = 'succeeded'\n                              THEN 1 ELSE 0 END)\n             / COUNT(*), 1) AS success_pct\nFROM payments;"
  },
  "SBP-B01-C08-K001-S1": {
   "columns": [
@@ -6000,7 +6000,7 @@
    ]
   ],
   "pre": [],
-  "sql": "SELECT p.category_id,\n       SUM(oi.quantity) AS units,\n       SUM(oi.quantity * oi.unit_price) AS line_value,\n       SUM(CASE WHEN oi.unit_price >= 100\n                THEN oi.quantity * oi.unit_price ELSE 0 END)\n           AS big_ticket_value,\n       ROUND(100.0 * SUM(CASE WHEN oi.unit_price >= 100\n                              THEN oi.quantity * oi.unit_price ELSE 0 END)\n                   / SUM(oi.quantity * oi.unit_price), 1) AS big_ticket_pct\nFROM order_items AS oi\nJOIN orders   AS o ON o.order_id   = oi.order_id\nJOIN products AS p ON p.product_id = oi.product_id\nWHERE o.status <> 'canceled'\nGROUP BY p.category_id\nHAVING COUNT(*) >= 3\nORDER BY line_value DESC, p.category_id;"
+  "sql": "SELECT p.category_id,\n       SUM(oi.quantity) AS units,\n       SUM(oi.quantity * oi.unit_price) AS line_value,\n       SUM(CASE WHEN oi.unit_price >= 100\n                THEN oi.quantity * oi.unit_price ELSE 0 END)\n           AS big_ticket_value,\n       ROUND(100.0 * SUM(CASE WHEN oi.unit_price >= 100\n                              THEN oi.quantity * oi.unit_price ELSE 0 END)\n                   / SUM(oi.quantity * oi.unit_price), 1)\n           AS big_ticket_pct\nFROM order_items AS oi\nJOIN orders   AS o ON o.order_id   = oi.order_id\nJOIN products AS p ON p.product_id = oi.product_id\nWHERE o.status <> 'canceled'\nGROUP BY p.category_id\nHAVING COUNT(*) >= 3\nORDER BY line_value DESC, p.category_id;"
  },
  "SBP-B01-C09-X001": {
   "columns": [
@@ -8563,7 +8563,7 @@
    ]
   ],
   "pre": [],
-  "sql": "SELECT c.customer_id,\n       c.name,\n       tk.tickets,\n       tk.open_tickets,\n       COALESCE(od.orders, 0)        AS orders,\n       COALESCE(od.line_value, 0.00) AS line_value\nFROM customers AS c\nJOIN (SELECT customer_id,\n             COUNT(*) AS tickets,\n             SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_tickets\n      FROM support_tickets\n      GROUP BY customer_id) AS tk\n  ON tk.customer_id = c.customer_id\nLEFT JOIN (SELECT o.customer_id,\n                  COUNT(DISTINCT o.order_id)         AS orders,\n                  SUM(oi.quantity * oi.unit_price)   AS line_value\n           FROM orders AS o\n           JOIN order_items AS oi ON oi.order_id = o.order_id\n           WHERE o.status <> 'canceled'\n           GROUP BY o.customer_id) AS od\n  ON od.customer_id = c.customer_id\nORDER BY tk.open_tickets DESC, tk.tickets DESC, c.customer_id;"
+  "sql": "SELECT c.customer_id,\n       c.name,\n       tk.tickets,\n       tk.open_tickets,\n       COALESCE(od.orders, 0)        AS orders,\n       COALESCE(od.line_value, 0.00) AS line_value\nFROM customers AS c\nJOIN (SELECT customer_id,\n             COUNT(*) AS tickets,\n             SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END)\n                 AS open_tickets\n      FROM support_tickets\n      GROUP BY customer_id) AS tk\n  ON tk.customer_id = c.customer_id\nLEFT JOIN (SELECT o.customer_id,\n                  COUNT(DISTINCT o.order_id)         AS orders,\n                  SUM(oi.quantity * oi.unit_price)   AS line_value\n           FROM orders AS o\n           JOIN order_items AS oi ON oi.order_id = o.order_id\n           WHERE o.status <> 'canceled'\n           GROUP BY o.customer_id) AS od\n  ON od.customer_id = c.customer_id\nORDER BY tk.open_tickets DESC, tk.tickets DESC, c.customer_id;"
  },
  "SBP-B01-C11-X001": {
   "columns": [
@@ -10662,7 +10662,7 @@
    ]
   ],
   "pre": [],
-  "sql": "WITH order_values AS (\n    SELECT o.customer_id, o.order_id,\n           SUM(oi.quantity * oi.unit_price) AS order_value\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_id\n)\nSELECT customer_id, order_id,\n       ROUND(100.0 * order_value\n             / SUM(order_value) OVER (PARTITION BY order_id), 1) AS share_pct\nFROM order_values\nORDER BY customer_id, order_id;"
+  "sql": "WITH order_values AS (\n    SELECT o.customer_id, o.order_id,\n           SUM(oi.quantity * oi.unit_price) AS order_value\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_id\n)\nSELECT customer_id, order_id,\n       ROUND(100.0 * order_value\n             / SUM(order_value) OVER (PARTITION BY order_id), 1)\n         AS share_pct\nFROM order_values\nORDER BY customer_id, order_id;"
  },
  "SBP-B01-C13-D005-E1": {
   "columns": [
@@ -10674,7 +10674,7 @@
    ]
   ],
   "pre": [],
-  "sql": "WITH customer_values AS (\n    SELECT o.customer_id, SUM(oi.quantity * oi.unit_price) AS customer_value\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id\n)\nSELECT SUM(cv.customer_value) AS summed_values\nFROM customer_values AS cv\nJOIN orders AS o       ON o.customer_id = cv.customer_id\nJOIN order_items AS oi ON oi.order_id   = o.order_id;"
+  "sql": "WITH customer_values AS (\n    SELECT o.customer_id,\n           SUM(oi.quantity * oi.unit_price) AS customer_value\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id\n)\nSELECT SUM(cv.customer_value) AS summed_values\nFROM customer_values AS cv\nJOIN orders AS o       ON o.customer_id = cv.customer_id\nJOIN order_items AS oi ON oi.order_id   = o.order_id;"
  },
  "SBP-B01-C13-E001": {
   "columns": [
@@ -11588,7 +11588,7 @@
    ]
   ],
   "pre": [],
-  "sql": "WITH customer_values AS (\n    SELECT o.customer_id, SUM(oi.quantity * oi.unit_price) AS customer_value\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id\n)\nSELECT SUM(customer_value) AS total_value\nFROM customer_values;"
+  "sql": "WITH customer_values AS (\n    SELECT o.customer_id,\n           SUM(oi.quantity * oi.unit_price) AS customer_value\n    FROM orders AS o\n    JOIN order_items AS oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id\n)\nSELECT SUM(customer_value) AS total_value\nFROM customer_values;"
  },
  "SBP-B01-C13-K001-S1": {
   "columns": [
@@ -12995,7 +12995,7 @@
    ]
   ],
   "pre": [],
-  "sql": "WITH category_names AS (\n    SELECT category_id, name AS category FROM categories\n    UNION ALL\n    SELECT NULL, 'Uncategorized'\n),\ncategory_sales AS (\n    SELECT p.category_id, SUM(oi.quantity * oi.unit_price) AS gross_value\n    FROM order_items AS oi\n    JOIN orders   AS o ON o.order_id   = oi.order_id\n    JOIN products AS p ON p.product_id = oi.product_id\n    WHERE o.status <> 'canceled'\n      AND o.ordered_at >= '2026-01-01 00:00:00+00'\n      AND o.ordered_at <  '2026-04-01 00:00:00+00'\n    GROUP BY p.category_id\n)\nSELECT cn.category,\n       COALESCE(cs.gross_value, 0.00) AS gross_value,\n       ROUND(100.0 * COALESCE(cs.gross_value, 0.00)\n             / SUM(COALESCE(cs.gross_value, 0.00)) OVER (), 1) AS share_pct\nFROM category_names AS cn\nLEFT JOIN category_sales AS cs\n  ON cs.category_id = cn.category_id\n  OR (cs.category_id IS NULL AND cn.category_id IS NULL)\nORDER BY gross_value DESC, cn.category;"
+  "sql": "WITH category_names AS (\n    SELECT category_id, name AS category FROM categories\n    UNION ALL\n    SELECT NULL, 'Uncategorized'\n),\ncategory_sales AS (\n    SELECT p.category_id, SUM(oi.quantity * oi.unit_price) AS gross_value\n    FROM order_items AS oi\n    JOIN orders   AS o ON o.order_id   = oi.order_id\n    JOIN products AS p ON p.product_id = oi.product_id\n    WHERE o.status <> 'canceled'\n      AND o.ordered_at >= '2026-01-01 00:00:00+00'\n      AND o.ordered_at <  '2026-04-01 00:00:00+00'\n    GROUP BY p.category_id\n)\nSELECT cn.category,\n       COALESCE(cs.gross_value, 0.00) AS gross_value,\n       ROUND(100.0 * COALESCE(cs.gross_value, 0.00)\n             / SUM(COALESCE(cs.gross_value, 0.00)) OVER (), 1)\n           AS share_pct\nFROM category_names AS cn\nLEFT JOIN category_sales AS cs\n  ON cs.category_id = cn.category_id\n  OR (cs.category_id IS NULL AND cn.category_id IS NULL)\nORDER BY gross_value DESC, cn.category;"
  },
  "SBP-B01-C16-D001-S1": {
   "columns": [

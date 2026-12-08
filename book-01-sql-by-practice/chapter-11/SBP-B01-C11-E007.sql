@@ -1,6 +1,6 @@
 -- SBP-B01-C11-E007
 -- SQL by Practice, Book 01 · Chapter 11
--- exercise solution
+-- exercise solution: See the trap for yourself
 
 SELECT customer_id, name
 FROM customers

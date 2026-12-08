@@ -1,6 +1,6 @@
 -- SBP-B01-C08-E009
 -- SQL by Practice, Book 01 · Chapter 08
--- exercise solution
+-- exercise solution: Big-ticket value per order
 
 SELECT order_id,
        SUM(quantity * unit_price) AS order_value,

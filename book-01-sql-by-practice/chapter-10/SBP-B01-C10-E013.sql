@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E013
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Orders that don't balance
 
 SELECT o.order_id,
        o.status,

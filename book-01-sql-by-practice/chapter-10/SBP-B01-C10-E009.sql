@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E009
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Find the fanned-out orders
 
 SELECT o.order_id,
        COUNT(DISTINCT oi.item_id) AS lines,

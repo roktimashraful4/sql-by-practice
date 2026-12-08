@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E010
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: Latest order per customer
 
 WITH numbered AS (
     SELECT customer_id, order_id, ordered_at,

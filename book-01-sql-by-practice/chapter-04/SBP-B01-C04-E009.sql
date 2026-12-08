@@ -1,6 +1,6 @@
 -- SBP-B01-C04-E009
 -- SQL by Practice, Book 01 · Chapter 04
--- exercise solution
+-- exercise solution: Active and in range
 
 SELECT product_id, name, category_id, price
 FROM products

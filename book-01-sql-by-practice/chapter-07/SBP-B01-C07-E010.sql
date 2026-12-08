@@ -1,6 +1,6 @@
 -- SBP-B01-C07-E010
 -- SQL by Practice, Book 01 · Chapter 07
--- exercise solution
+-- exercise solution: Price range per category
 
 SELECT category_id,
        COUNT(*)   AS product_count,

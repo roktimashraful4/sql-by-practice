@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E004
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Refunds back to the customer
 
 SELECT r.refund_id, r.payment_id, p.order_id,
        o.customer_id, r.amount, r.status

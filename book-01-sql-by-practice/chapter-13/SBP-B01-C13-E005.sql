@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E005
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: Join the steps
 
 WITH line_totals AS (
     SELECT order_id, SUM(quantity * unit_price) AS line_value

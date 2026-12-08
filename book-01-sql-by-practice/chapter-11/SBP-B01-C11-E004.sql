@@ -1,6 +1,6 @@
 -- SBP-B01-C11-E004
 -- SQL by Practice, Book 01 · Chapter 11
--- exercise solution
+-- exercise solution: Above-average demo orders
 
 SELECT order_id, amount
 FROM join_demo_orders

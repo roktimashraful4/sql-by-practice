@@ -1,6 +1,6 @@
 -- SBP-B01-C14-X001
 -- SQL by Practice, Book 01 · Chapter 14
--- worked example
+-- worked example: CREATE TABLE scratch_products
 
 CREATE TABLE scratch_products (
     product_id  integer        PRIMARY KEY,

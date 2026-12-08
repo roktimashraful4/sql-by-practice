@@ -1,6 +1,6 @@
 -- SBP-B01-C14-D002-E1
 -- SQL by Practice, Book 01 · Chapter 14
--- SQL Detective evidence: The cleanup that took too much
+-- SQL Detective evidence: The cleanup that could take too much
 
 -- Setup: earlier steps this one depends on. Run in a scratch database or
 -- reload Northstar afterward (see the dataset README).

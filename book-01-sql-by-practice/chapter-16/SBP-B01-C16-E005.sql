@@ -1,6 +1,6 @@
 -- SBP-B01-C16-E005
 -- SQL by Practice, Book 01 · Chapter 16
--- exercise solution
+-- exercise solution: March net cash
 
 WITH cash_in AS (
     SELECT COALESCE(SUM(amount), 0.00) AS collected

@@ -1,6 +1,6 @@
 -- SBP-B01-C09-E010
 -- SQL by Practice, Book 01 · Chapter 09
--- exercise solution
+-- exercise solution: Turn a right join around
 
 SELECT c.customer_id, c.name, o.order_id
 FROM join_demo_customers AS c

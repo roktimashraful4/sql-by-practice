@@ -1,6 +1,6 @@
 -- SBP-B01-C06-E008
 -- SQL by Practice, Book 01 · Chapter 06
--- exercise solution
+-- exercise solution: One day exactly
 
 SELECT order_id, ordered_at
 FROM orders

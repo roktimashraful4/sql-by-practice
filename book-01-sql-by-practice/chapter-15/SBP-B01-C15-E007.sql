@@ -1,6 +1,6 @@
 -- SBP-B01-C15-E007
 -- SQL by Practice, Book 01 · Chapter 15
--- exercise solution
+-- exercise solution: Cash and refunds by month
 
 WITH collected AS (
     SELECT date_trunc('month', paid_at) AS month_start,

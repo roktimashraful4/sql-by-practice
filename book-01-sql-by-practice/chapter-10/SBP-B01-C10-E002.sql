@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E002
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Lines with product and category
 
 SELECT oi.item_id,
        p.name   AS product_name,

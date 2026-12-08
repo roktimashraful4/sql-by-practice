@@ -1,6 +1,6 @@
 -- SBP-B01-C08-E003
 -- SQL by Practice, Book 01 · Chapter 08
--- exercise solution
+-- exercise solution: Large orders
 
 SELECT order_id,
        SUM(quantity * unit_price) AS order_value

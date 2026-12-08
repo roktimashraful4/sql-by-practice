@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E003
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Payments with order status
 
 SELECT p.payment_id, p.order_id,
        o.status AS order_status,

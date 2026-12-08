@@ -1,6 +1,6 @@
 -- SBP-B01-C14-E008
 -- SQL by Practice, Book 01 · Chapter 14
--- exercise solution
+-- exercise solution: Mark them out of stock
 
 -- Setup: earlier steps this one depends on. Run in a scratch database or
 -- reload Northstar afterward (see the dataset README).

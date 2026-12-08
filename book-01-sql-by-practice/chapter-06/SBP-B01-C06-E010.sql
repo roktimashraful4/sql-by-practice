@@ -1,6 +1,6 @@
 -- SBP-B01-C06-E010
 -- SQL by Practice, Book 01 · Chapter 06
--- exercise solution
+-- exercise solution: Exact tax
 
 SELECT item_id,
        quantity * unit_price          AS line_value,

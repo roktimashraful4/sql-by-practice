@@ -1,6 +1,6 @@
 -- SBP-B01-C06-E011
 -- SQL by Practice, Book 01 · Chapter 06
--- exercise solution
+-- exercise solution: Tax for the receipt
 
 SELECT item_id,
        quantity * unit_price                    AS line_value,

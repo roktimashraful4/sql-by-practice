@@ -1,6 +1,6 @@
 -- SBP-B01-C11-E010
 -- SQL by Practice, Book 01 · Chapter 11
--- exercise solution
+-- exercise solution: Orders with money in
 
 SELECT o.order_id, o.status
 FROM orders AS o

@@ -1,6 +1,6 @@
 -- SBP-B01-C16-E002
 -- SQL by Practice, Book 01 · Chapter 16
--- exercise solution
+-- exercise solution: March order values
 
 SELECT o.order_id,
        o.ordered_at,

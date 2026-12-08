@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E007
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: Rank within category
 
 SELECT category_id, product_id, price,
        RANK() OVER (PARTITION BY category_id

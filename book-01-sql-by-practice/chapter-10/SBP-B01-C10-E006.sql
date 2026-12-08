@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E006
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Order value with the customer
 
 SELECT o.order_id, c.name,
        SUM(oi.quantity * oi.unit_price) AS line_value

@@ -1,6 +1,6 @@
 -- SBP-B01-C15-X001
 -- SQL by Practice, Book 01 · Chapter 15
--- worked example
+-- worked example: CREATE TABLE scratch_stock
 
 CREATE TABLE scratch_stock (
     product_id    integer  NOT NULL,

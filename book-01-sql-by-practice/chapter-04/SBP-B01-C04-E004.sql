@@ -1,6 +1,6 @@
 -- SBP-B01-C04-E004
 -- SQL by Practice, Book 01 · Chapter 04
--- exercise solution
+-- exercise solution: A closed range
 
 SELECT product_id, name, price
 FROM products

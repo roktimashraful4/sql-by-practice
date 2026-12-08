@@ -1,6 +1,6 @@
 -- SBP-B01-C11-E011
 -- SQL by Practice, Book 01 · Chapter 11
--- exercise solution
+-- exercise solution: Customers with two or more orders
 
 SELECT customer_id, name, email
 FROM customers

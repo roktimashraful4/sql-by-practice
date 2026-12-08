@@ -1,6 +1,6 @@
 -- SBP-B01-C16-E001
 -- SQL by Practice, Book 01 · Chapter 16
--- exercise solution
+-- exercise solution: March's ordering customers
 
 SELECT c.customer_id, c.name
 FROM customers AS c

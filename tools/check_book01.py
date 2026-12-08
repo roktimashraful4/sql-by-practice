@@ -30,7 +30,7 @@ def main():
     admin = psycopg.connect(dsn + " dbname=postgres", autocommit=True)
     tpl = "sbp_check_tpl"
     admin.execute(f"DROP DATABASE IF EXISTS {tpl}")
-    admin.execute(f"CREATE DATABASE {tpl}")
+    admin.execute(f"CREATE DATABASE {tpl} TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'")
     with psycopg.connect(dsn + f" dbname={tpl}", autocommit=True) as c:
         for s in setup:
             c.execute(s)

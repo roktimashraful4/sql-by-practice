@@ -1,6 +1,6 @@
 -- SBP-B01-C15-E001
 -- SQL by Practice, Book 01 · Chapter 15
--- exercise solution
+-- exercise solution: Inside a transaction
 
 -- Setup: earlier steps this one depends on. Run in a scratch database or
 -- reload Northstar afterward (see the dataset README).

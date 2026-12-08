@@ -1,6 +1,6 @@
 -- SBP-B01-C09-E005
 -- SQL by Practice, Book 01 · Chapter 09
--- exercise solution
+-- exercise solution: Keep the uncategorized product
 
 SELECT p.name AS product_name,
        cat.name AS category_name

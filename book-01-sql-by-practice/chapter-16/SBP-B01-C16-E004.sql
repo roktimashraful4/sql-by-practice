@@ -1,6 +1,6 @@
 -- SBP-B01-C16-E004
 -- SQL by Practice, Book 01 · Chapter 16
--- exercise solution
+-- exercise solution: March cash out
 
 SELECT COUNT(*) AS refunds, SUM(amount) AS refunded
 FROM refunds

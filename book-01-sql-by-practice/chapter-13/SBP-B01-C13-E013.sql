@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E013
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: A running total by date, done right
 
 SELECT payment_id,
        CAST(paid_at AS date) AS paid_on,

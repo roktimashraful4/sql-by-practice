@@ -1,6 +1,6 @@
 -- SBP-B01-C16-E003
 -- SQL by Practice, Book 01 · Chapter 16
--- exercise solution
+-- exercise solution: March cash in
 
 SELECT COUNT(*) AS payments, SUM(amount) AS collected
 FROM payments

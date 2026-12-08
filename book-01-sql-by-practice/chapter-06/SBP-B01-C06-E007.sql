@@ -1,6 +1,6 @@
 -- SBP-B01-C06-E007
 -- SQL by Practice, Book 01 · Chapter 06
--- exercise solution
+-- exercise solution: January's orders
 
 SELECT order_id, ordered_at
 FROM orders

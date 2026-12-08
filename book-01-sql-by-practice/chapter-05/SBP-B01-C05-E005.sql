@@ -1,6 +1,6 @@
 -- SBP-B01-C05-E005
 -- SQL by Practice, Book 01 · Chapter 05
--- exercise solution
+-- exercise solution: Top five
 
 SELECT product_id, name, price
 FROM products

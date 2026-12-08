@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E002
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: Two steps
 
 WITH order_values AS (
     SELECT order_id, SUM(quantity * unit_price) AS order_value

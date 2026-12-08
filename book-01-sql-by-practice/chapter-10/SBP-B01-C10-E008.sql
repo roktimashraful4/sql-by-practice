@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E008
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Predict the joined row count
 
 SELECT COUNT(*) AS joined_rows
 FROM orders AS o

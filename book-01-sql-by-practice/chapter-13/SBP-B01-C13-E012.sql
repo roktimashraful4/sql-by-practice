@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E012
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: Share of the customer's total
 
 WITH order_values AS (
     SELECT o.customer_id, o.order_id,

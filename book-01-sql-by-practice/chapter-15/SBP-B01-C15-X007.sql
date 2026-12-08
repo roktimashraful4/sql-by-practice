@@ -1,6 +1,6 @@
 -- SBP-B01-C15-X007
 -- SQL by Practice, Book 01 · Chapter 15
--- worked example
+-- worked example: CREATE TABLE scratch_visits
 
 CREATE TABLE scratch_visits (
     visit_id     integer  PRIMARY KEY,

@@ -1,6 +1,6 @@
 -- SBP-B01-C13-E008
 -- SQL by Practice, Book 01 · Chapter 13
--- exercise solution
+-- exercise solution: RANK versus DENSE_RANK
 
 SELECT product_id, price,
        RANK()       OVER (ORDER BY price DESC) AS rank,

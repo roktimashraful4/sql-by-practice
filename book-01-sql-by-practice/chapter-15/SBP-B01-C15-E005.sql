@@ -1,6 +1,6 @@
 -- SBP-B01-C15-E005
 -- SQL by Practice, Book 01 · Chapter 15
--- exercise solution: after the index
+-- exercise solution: Before and after an index
 
 -- Setup: earlier steps this one depends on. Run in a scratch database or
 -- reload Northstar afterward (see the dataset README).

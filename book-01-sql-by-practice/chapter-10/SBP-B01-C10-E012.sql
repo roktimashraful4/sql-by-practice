@@ -1,6 +1,6 @@
 -- SBP-B01-C10-E012
 -- SQL by Practice, Book 01 · Chapter 10
--- exercise solution
+-- exercise solution: Lines and payments side by side
 
 SELECT o.order_id,
        o.status,
