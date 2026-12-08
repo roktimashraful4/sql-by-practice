@@ -9,7 +9,7 @@ the expected result of each one. Nothing here is required to use the books.
 |---|---|---|---|
 | 01 | [SQL by Practice](book-01-sql-by-practice/) | Foundation: first SQL skills, 150 exercises, 50 detective tasks, 10 cases. | published |
 | 02 | [SQL Problem Solving Workbook](book-02-sql-problem-solving-workbook/) | 300 practice problems with worked solutions. | published |
-| 03 | [SQL Interview Mastery](book-03-sql-interview-mastery/) | 250 interview questions and 10 mock interviews. | planned |
+| 03 | [SQL Interview Mastery](book-03-sql-interview-mastery/) | 250 interview questions and 10 mock interviews. | published |
 | 04 | [SQL for Data Analysts](book-04-sql-for-data-analysts/) | 80 analytical exercises and 8 portfolio projects. | planned |
 | 05 | [SQL for Backend Developers](book-05-sql-for-backend-developers/) | 8 implementation labs and 12 production incidents. | planned |
 | 06 | [SQL Through Business Case Studies](book-06-sql-through-business-case-studies/) | 25 business cases across six departments. | planned |
@@ -34,6 +34,14 @@ For Book 02, create a database with the C collation and load all three datasets:
 psql -c "CREATE DATABASE workbook TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C';"
 cd book-02-sql-problem-solving-workbook
 psql -d workbook -f setup.sql
+```
+
+For Book 03, create a database with the C collation and load the practice data:
+
+```text
+psql -c "CREATE DATABASE interview TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C';"
+cd book-03-sql-interview-mastery
+psql -d interview -f setup.sql
 ```
 
 ## Found a mistake?

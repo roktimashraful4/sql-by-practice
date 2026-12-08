@@ -1,0 +1,7548 @@
+{
+ "SBP-B03-A-X001": {
+  "columns": [
+   "members",
+   "logins",
+   "workouts",
+   "net_cash",
+   "current_staff"
+  ],
+  "rows": [
+   [
+    "24",
+    "74",
+    "44",
+    "828.00",
+    "19"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT COUNT(*) FROM members)                    AS members,\n       (SELECT COUNT(*) FROM logins)                     AS logins,\n       (SELECT COUNT(*) FROM workouts)                   AS workouts,\n       (SELECT SUM(CASE status WHEN 'paid' THEN amount\n                               WHEN 'refunded' THEN -amount\n                               ELSE 0 END) FROM charges) AS net_cash,\n       (SELECT COUNT(*) FROM staff WHERE left_on IS NULL) AS current_staff;"
+ },
+ "SBP-B03-C01-W01-A": {
+  "columns": [
+   "member_id",
+   "last_login"
+  ],
+  "rows": [
+   [
+    "308",
+    "2026-03-06"
+   ],
+   [
+    "312",
+    "2026-03-03"
+   ],
+   [
+    "314",
+    "2026-03-03"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.member_id, MAX(l.logged_in_at)::date AS last_login\nFROM subscriptions AS s\nLEFT JOIN logins AS l ON l.member_id = s.member_id\nWHERE s.ended_on IS NULL\nGROUP BY s.member_id\nHAVING MAX(l.logged_in_at) < '2026-03-08'\nORDER BY s.member_id;"
+ },
+ "SBP-B03-C01-W01-B": {
+  "columns": [
+   "member_id",
+   "last_login"
+  ],
+  "rows": [
+   [
+    "305",
+    null
+   ],
+   [
+    "313",
+    null
+   ],
+   [
+    "312",
+    "2026-03-03"
+   ],
+   [
+    "314",
+    "2026-03-03"
+   ],
+   [
+    "308",
+    "2026-03-06"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.member_id,\n       (SELECT MAX(l.logged_in_at)::date FROM logins AS l\n        WHERE l.member_id = s.member_id) AS last_login\nFROM subscriptions AS s\nWHERE s.started_on <= DATE '2026-03-14'\n  AND (s.ended_on IS NULL OR s.ended_on > DATE '2026-03-14')\n  AND NOT EXISTS (SELECT 1 FROM logins AS l\n                  WHERE l.member_id = s.member_id\n                    AND l.logged_in_at >= '2026-03-08'\n                    AND l.logged_in_at <  '2026-03-15')\nORDER BY last_login NULLS FIRST, s.member_id;"
+ },
+ "SBP-B03-C02-Q001-S": {
+  "columns": [
+   "login_id",
+   "member_id",
+   "logged_in_at"
+  ],
+  "rows": [
+   [
+    "5010",
+    "312",
+    "2026-03-02 08:00:00+00"
+   ],
+   [
+    "5013",
+    "312",
+    "2026-03-02 12:00:00+00"
+   ],
+   [
+    "5016",
+    "312",
+    "2026-03-02 21:00:00+00"
+   ],
+   [
+    "5019",
+    "312",
+    "2026-03-03 08:00:00+00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT login_id, member_id, logged_in_at\nFROM logins\nWHERE member_id = 312\nORDER BY logged_in_at, login_id;"
+ },
+ "SBP-B03-C02-Q003-S": {
+  "error": {
+   "sqlstate": "23503",
+   "message": "insert or update on table \"logins\" violates foreign key constraint \"logins_member_id_fkey\""
+  },
+  "pre": [],
+  "sql": "INSERT INTO logins (login_id, member_id, logged_in_at)\nVALUES (9999, 999, '2026-03-20 08:00+00');"
+ },
+ "SBP-B03-C02-Q005-S": {
+  "columns": [
+   "events_after_rollback"
+  ],
+  "rows": [
+   [
+    "30"
+   ]
+  ],
+  "pre": [],
+  "sql": "BEGIN;\nTRUNCATE app_events;\nROLLBACK;\nSELECT COUNT(*) AS events_after_rollback\nFROM app_events;"
+ },
+ "SBP-B03-C02-Q007-S": {
+  "columns": [
+   "current_headcount"
+  ],
+  "rows": [
+   [
+    "19"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TEMP VIEW current_staff AS\nSELECT staff_id, full_name, team_id, salary\nFROM staff\nWHERE left_on IS NULL;\n\nSELECT COUNT(*) AS current_headcount\nFROM current_staff;"
+ },
+ "SBP-B03-C02-Q008-S": {
+  "error": {
+   "sqlstate": "23514",
+   "message": "new row for relation \"workouts\" violates check constraint \"workouts_activity_check\""
+  },
+  "pre": [],
+  "sql": "INSERT INTO workouts (workout_id, member_id, started_at, activity, minutes)\nVALUES (9999, 301, '2026-03-20 07:00+00', 'hike', 40);"
+ },
+ "SBP-B03-C02-Q009-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [],
+  "pre": [],
+  "sql": "SELECT member_id\nFROM members\nWHERE country = NULL;"
+ },
+ "SBP-B03-C02-Q010-S": {
+  "columns": [
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "309",
+    "Ivan Petrov"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, display_name\nFROM members\nWHERE country IS NULL\nORDER BY member_id;"
+ },
+ "SBP-B03-C02-Q010-X": {
+  "columns": [
+   "with_country",
+   "all_members"
+  ],
+  "rows": [
+   [
+    "23",
+    "24"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(country) AS with_country,\n       COUNT(*) AS all_members\nFROM members;"
+ },
+ "SBP-B03-C02-Q011-S": {
+  "columns": [
+   "empty_is_null",
+   "zero_is_null",
+   "null_plus_five",
+   "empty_length"
+  ],
+  "rows": [
+   [
+    "f",
+    "f",
+    null,
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT '' IS NULL AS empty_is_null,\n       0 IS NULL AS zero_is_null,\n       NULL + 5 AS null_plus_five,\n       length('') AS empty_length;"
+ },
+ "SBP-B03-C02-Q012-S": {
+  "columns": [
+   "all_rows",
+   "with_salary",
+   "distinct_salaries"
+  ],
+  "rows": [
+   [
+    "20",
+    "19",
+    "15"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS all_rows,\n       COUNT(salary) AS with_salary,\n       COUNT(DISTINCT salary) AS distinct_salaries\nFROM staff;"
+ },
+ "SBP-B03-C02-Q013-S": {
+  "columns": [
+   "not_us"
+  ],
+  "rows": [
+   [
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS not_us\nFROM members\nWHERE NOT (country = 'US');"
+ },
+ "SBP-B03-C02-Q014-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [],
+  "pre": [],
+  "sql": "SELECT member_id\nFROM members\nWHERE country NOT IN ('US', NULL);"
+ },
+ "SBP-B03-C02-Q015-S": {
+  "columns": [
+   "null_equals_null",
+   "null_is_null",
+   "unknown_or_true",
+   "unknown_and_false"
+  ],
+  "rows": [
+   [
+    null,
+    "t",
+    "t",
+    "f"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT NULL = NULL AS null_equals_null,\n       NULL IS NULL AS null_is_null,\n       (NULL = 1) OR TRUE AS unknown_or_true,\n       (NULL = 1) AND FALSE AS unknown_and_false;"
+ },
+ "SBP-B03-C02-Q016-S": {
+  "columns": [
+   "not_referred_by_301"
+  ],
+  "rows": [
+   [
+    "22"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS not_referred_by_301\nFROM members\nWHERE referred_by IS DISTINCT FROM 301;"
+ },
+ "SBP-B03-C02-Q016-X": {
+  "columns": [
+   "referred_by_someone_else"
+  ],
+  "rows": [
+   [
+    "8"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS referred_by_someone_else\nFROM members\nWHERE referred_by <> 301;"
+ },
+ "SBP-B03-C02-Q017-S": {
+  "columns": [
+   "bucket",
+   "workouts"
+  ],
+  "rows": [
+   [
+    "long",
+    "8"
+   ],
+   [
+    "medium",
+    "29"
+   ],
+   [
+    null,
+    "7"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT CASE WHEN minutes >= 60 THEN 'long'\n            WHEN minutes >= 30 THEN 'medium'\n       END AS bucket,\n       COUNT(*) AS workouts\nFROM workouts\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C02-Q018-S": {
+  "columns": [
+   "country",
+   "members"
+  ],
+  "rows": [
+   [
+    "(unknown)",
+    "1"
+   ],
+   [
+    "AE",
+    "1"
+   ],
+   [
+    "BR",
+    "1"
+   ],
+   [
+    "CN",
+    "1"
+   ],
+   [
+    "CZ",
+    "1"
+   ],
+   [
+    "DE",
+    "1"
+   ],
+   [
+    "DK",
+    "1"
+   ],
+   [
+    "FR",
+    "3"
+   ],
+   [
+    "GH",
+    "1"
+   ],
+   [
+    "IN",
+    "1"
+   ],
+   [
+    "JP",
+    "1"
+   ],
+   [
+    "LB",
+    "1"
+   ],
+   [
+    "NG",
+    "2"
+   ],
+   [
+    "SE",
+    "1"
+   ],
+   [
+    "TR",
+    "1"
+   ],
+   [
+    "US",
+    "6"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COALESCE(country, '(unknown)') AS country,\n       COUNT(*) AS members\nFROM members\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C02-Q018-X": {
+  "columns": [
+   "country",
+   "members"
+  ],
+  "rows": [
+   [
+    "(unknown)",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COALESCE(country, '(unknown)') AS country,\n       COUNT(country) AS members\nFROM members\nGROUP BY 1\nORDER BY 1\nLIMIT 1;"
+ },
+ "SBP-B03-C02-Q019-S": {
+  "columns": [
+   "n",
+   "total_minutes",
+   "avg_minutes"
+  ],
+  "rows": [
+   [
+    "0",
+    null,
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS n,\n       SUM(minutes) AS total_minutes,\n       AVG(minutes) AS avg_minutes\nFROM workouts\nWHERE minutes > 500;"
+ },
+ "SBP-B03-C02-Q019-T": {
+  "columns": [
+   "activity",
+   "n"
+  ],
+  "rows": [],
+  "pre": [],
+  "sql": "SELECT activity, COUNT(*) AS n\nFROM workouts\nWHERE minutes > 500\nGROUP BY activity;"
+ },
+ "SBP-B03-C02-Q020-S": {
+  "columns": [
+   "rows_stored"
+  ],
+  "rows": [
+   [
+    "2"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TEMP TABLE promo_codes (code text UNIQUE);\nINSERT INTO promo_codes VALUES (NULL), (NULL);\nSELECT COUNT(*) AS rows_stored\nFROM promo_codes;"
+ },
+ "SBP-B03-C02-Q021-S": {
+  "columns": [
+   "team_id",
+   "staff"
+  ],
+  "rows": [
+   [
+    "1",
+    "5"
+   ],
+   [
+    "2",
+    "3"
+   ],
+   [
+    "3",
+    "5"
+   ],
+   [
+    "4",
+    "3"
+   ],
+   [
+    "5",
+    "3"
+   ],
+   [
+    null,
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT team_id, COUNT(*) AS staff\nFROM staff\nGROUP BY team_id\nORDER BY team_id;"
+ },
+ "SBP-B03-C02-Q023-S": {
+  "error": {
+   "sqlstate": "42703",
+   "message": "column \"hours\" does not exist"
+  },
+  "pre": [],
+  "sql": "SELECT workout_id, minutes / 60.0 AS hours\nFROM workouts\nWHERE hours > 1;"
+ },
+ "SBP-B03-C02-Q024-S": {
+  "columns": [
+   "team_id",
+   "avg_salary"
+  ],
+  "rows": [
+   [
+    "1",
+    "139000.00"
+   ],
+   [
+    "2",
+    "142000.00"
+   ],
+   [
+    "3",
+    "123250.00"
+   ],
+   [
+    "4",
+    "121000.00"
+   ],
+   [
+    null,
+    "210000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT team_id, ROUND(AVG(salary), 2) AS avg_salary\nFROM staff\nWHERE left_on IS NULL\nGROUP BY team_id\nHAVING AVG(salary) > 120000\nORDER BY team_id;"
+ },
+ "SBP-B03-C02-Q026-S": {
+  "columns": [
+   "as_written"
+  ],
+  "rows": [
+   [
+    "23"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS as_written\nFROM workouts\nWHERE activity = 'run' OR activity = 'ride' AND minutes > 60;"
+ },
+ "SBP-B03-C02-Q026-T": {
+  "columns": [
+   "as_intended"
+  ],
+  "rows": [
+   [
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS as_intended\nFROM workouts\nWHERE activity IN ('run', 'ride')\n  AND minutes > 60;"
+ },
+ "SBP-B03-C02-Q027-S": {
+  "columns": [
+   "member_days"
+  ],
+  "rows": [
+   [
+    "71"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS member_days\nFROM (SELECT DISTINCT member_id, logged_in_at::date\n      FROM logins) AS pairs;"
+ },
+ "SBP-B03-C02-Q027-T": {
+  "columns": [
+   "members"
+  ],
+  "rows": [
+   [
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(DISTINCT member_id) AS members\nFROM logins;"
+ },
+ "SBP-B03-C02-Q029-S": {
+  "columns": [
+   "activity"
+  ],
+  "rows": [
+   [
+    "ride"
+   ],
+   [
+    "ride"
+   ],
+   [
+    "run"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT activity\nFROM workouts\nWHERE member_id = 302\nORDER BY activity;"
+ },
+ "SBP-B03-C02-Q030-S": {
+  "columns": [
+   "distinct_rows",
+   "counted_countries"
+  ],
+  "rows": [
+   [
+    "16",
+    "15"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT COUNT(*)\n        FROM (SELECT DISTINCT country FROM members) AS d) AS distinct_rows,\n       COUNT(DISTINCT country) AS counted_countries\nFROM members;"
+ },
+ "SBP-B03-C02-Q031-S": {
+  "columns": [
+   "int_div",
+   "numeric_div",
+   "remainder",
+   "negative_int_div"
+  ],
+  "rows": [
+   [
+    "3",
+    "3.5000000000000000",
+    "1",
+    "-3"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT 7 / 2 AS int_div,\n       7 / 2.0 AS numeric_div,\n       7 % 2 AS remainder,\n       -7 / 2 AS negative_int_div;"
+ },
+ "SBP-B03-C02-Q032-S": {
+  "columns": [
+   "char_length",
+   "varchar_length"
+  ],
+  "rows": [
+   [
+    "2",
+    "3"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT length('ab '::char(4)) AS char_length,\n       length('ab '::varchar(4)) AS varchar_length;"
+ },
+ "SBP-B03-C02-Q033-S": {
+  "columns": [
+   "union_all_rows",
+   "union_rows"
+  ],
+  "rows": [
+   [
+    "10",
+    "9"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT\n  (SELECT COUNT(*) FROM (SELECT member_id FROM challenge_entries WHERE challenge_id = 41\n                         UNION ALL\n                         SELECT member_id FROM challenge_entries WHERE challenge_id = 42) AS a)\n    AS union_all_rows,\n  (SELECT COUNT(*) FROM (SELECT member_id FROM challenge_entries WHERE challenge_id = 41\n                         UNION\n                         SELECT member_id FROM challenge_entries WHERE challenge_id = 42) AS u)\n    AS union_rows;"
+ },
+ "SBP-B03-C02-Q034-S": {
+  "columns": [
+   "member_id",
+   "email",
+   "signed_up_at"
+  ],
+  "rows": [
+   [
+    "317",
+    "Quinn.Ross@Example.com",
+    "2026-03-08 13:00:00+00"
+   ],
+   [
+    "318",
+    "quinn.ross@example.com",
+    "2026-03-09 09:30:00+00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, email, signed_up_at\nFROM members\nWHERE LOWER(email) = LOWER('Quinn.Ross@example.com')\nORDER BY member_id;"
+ },
+ "SBP-B03-C02-Q035-S": {
+  "columns": [
+   "between_count",
+   "half_open_count"
+  ],
+  "rows": [
+   [
+    "9",
+    "11"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) FILTER (WHERE signed_up_at BETWEEN '2026-03-01' AND '2026-03-31')\n         AS between_count,\n       COUNT(*) FILTER (WHERE signed_up_at >= '2026-03-01'\n                          AND signed_up_at < '2026-04-01')\n         AS half_open_count\nFROM members;"
+ },
+ "SBP-B03-C02-Q036-S": {
+  "columns": [
+   "member_id",
+   "country"
+  ],
+  "rows": [
+   [
+    "310",
+    "FR"
+   ],
+   [
+    "303",
+    "NG"
+   ],
+   [
+    "309",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, country\nFROM members\nWHERE member_id IN (303, 309, 310)\nORDER BY country;"
+ },
+ "SBP-B03-C02-Q036-T": {
+  "columns": [
+   "member_id",
+   "country"
+  ],
+  "rows": [
+   [
+    "303",
+    "NG"
+   ],
+   [
+    "310",
+    "FR"
+   ],
+   [
+    "309",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, country\nFROM members\nWHERE member_id IN (303, 309, 310)\nORDER BY country DESC NULLS LAST;"
+ },
+ "SBP-B03-C02-Q037-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [],
+  "pre": [],
+  "sql": "SELECT member_id\nFROM members\nWHERE signed_up_at = '2026-03-01';"
+ },
+ "SBP-B03-C02-Q037-T": {
+  "columns": [
+   "member_id",
+   "signed_up_at"
+  ],
+  "rows": [
+   [
+    "314",
+    "2026-03-01 08:00:00+00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, signed_up_at\nFROM members\nWHERE signed_up_at >= '2026-03-01'\n  AND signed_up_at < '2026-03-02';"
+ },
+ "SBP-B03-C02-Q038-S": {
+  "columns": [
+   "signed_up_at",
+   "utc_time",
+   "lagos_time"
+  ],
+  "rows": [
+   [
+    "2026-01-31 23:55:00+00",
+    "2026-01-31 23:55:00",
+    "2026-02-01 00:55:00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT signed_up_at,\n       signed_up_at AT TIME ZONE 'UTC' AS utc_time,\n       signed_up_at AT TIME ZONE 'Africa/Lagos' AS lagos_time\nFROM members\nWHERE member_id = 306;"
+ },
+ "SBP-B03-C02-Q039-S": {
+  "columns": [
+   "email"
+  ],
+  "rows": [
+   [
+    "Quinn.Ross@Example.com"
+   ],
+   [
+    "ava.chen@example.com"
+   ],
+   [
+    "ben.ortiz@example.com"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT email\nFROM members\nORDER BY email\nLIMIT 3;"
+ },
+ "SBP-B03-C02-Q040-S": {
+  "columns": [
+   "float_sum",
+   "float_equals",
+   "numeric_sum"
+  ],
+  "rows": [
+   [
+    "0.30000000000000004",
+    "f",
+    "0.3"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT 0.1::double precision + 0.2::double precision AS float_sum,\n       0.1::double precision + 0.2::double precision\n         = 0.3::double precision AS float_equals,\n       0.1 + 0.2 AS numeric_sum;"
+ },
+ "SBP-B03-C03-Q002-S": {
+  "columns": [
+   "staff_id",
+   "full_name",
+   "team_name"
+  ],
+  "rows": [
+   [
+    "101",
+    "Rosa Mendez",
+    null
+   ],
+   [
+    "102",
+    "Victor Hale",
+    "Platform"
+   ],
+   [
+    "103",
+    "Grace Kim",
+    "Data"
+   ],
+   [
+    "104",
+    "Omar Saleh",
+    "Growth"
+   ],
+   [
+    "105",
+    "Lina Novak",
+    "Platform"
+   ],
+   [
+    "106",
+    "Ben Carter",
+    "Platform"
+   ],
+   [
+    "107",
+    "Sofia Russo",
+    "Platform"
+   ],
+   [
+    "108",
+    "Arjun Mehta",
+    "Mobile"
+   ],
+   [
+    "109",
+    "Chloe Dubois",
+    "Mobile"
+   ],
+   [
+    "110",
+    "Diego Santos",
+    "Mobile"
+   ],
+   [
+    "111",
+    "Hannah Lee",
+    "Data"
+   ],
+   [
+    "112",
+    "Marcus Wright",
+    "Data"
+   ],
+   [
+    "113",
+    "Priya Shah",
+    "Data"
+   ],
+   [
+    "114",
+    "Noah Keller",
+    "Growth"
+   ],
+   [
+    "115",
+    "Ella Brooks",
+    "Growth"
+   ],
+   [
+    "116",
+    "Kai Tanaka",
+    "Support"
+   ],
+   [
+    "117",
+    "Zoe Adams",
+    "Support"
+   ],
+   [
+    "118",
+    "Liam O'Neil",
+    "Support"
+   ],
+   [
+    "119",
+    "Iris Wu",
+    "Data"
+   ],
+   [
+    "120",
+    "Felix Braun",
+    "Platform"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.staff_id, s.full_name, t.team_name\nFROM staff AS s\nLEFT JOIN teams AS t ON t.team_id = s.team_id\nORDER BY s.staff_id;"
+ },
+ "SBP-B03-C03-Q002-X": {
+  "columns": [
+   "staff_rows"
+  ],
+  "rows": [
+   [
+    "19"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS staff_rows\nFROM staff AS s\nJOIN teams AS t ON t.team_id = s.team_id;"
+ },
+ "SBP-B03-C03-Q003-S": {
+  "columns": [
+   "result_rows"
+  ],
+  "rows": [
+   [
+    "20"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS result_rows\nFROM teams AS t\nLEFT JOIN staff AS s ON s.team_id = t.team_id;"
+ },
+ "SBP-B03-C03-Q004-S": {
+  "columns": [
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "305",
+    "Elif Yilmaz"
+   ],
+   [
+    "313",
+    "Mateo Silva"
+   ],
+   [
+    "320",
+    "Sami Nasser"
+   ],
+   [
+    "321",
+    "Tess Moreau"
+   ],
+   [
+    "322",
+    "Viktor Novak"
+   ],
+   [
+    "323",
+    "Wen Zhou"
+   ],
+   [
+    "324",
+    "Yara Khoury"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id, m.display_name\nFROM members AS m\nLEFT JOIN logins AS l ON l.member_id = m.member_id\nWHERE l.login_id IS NULL\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C03-Q005-S": {
+  "columns": [
+   "staff_id",
+   "full_name",
+   "manager_name"
+  ],
+  "rows": [
+   [
+    "101",
+    "Rosa Mendez",
+    null
+   ],
+   [
+    "102",
+    "Victor Hale",
+    "Rosa Mendez"
+   ],
+   [
+    "103",
+    "Grace Kim",
+    "Rosa Mendez"
+   ],
+   [
+    "104",
+    "Omar Saleh",
+    "Rosa Mendez"
+   ],
+   [
+    "105",
+    "Lina Novak",
+    "Victor Hale"
+   ],
+   [
+    "106",
+    "Ben Carter",
+    "Victor Hale"
+   ],
+   [
+    "107",
+    "Sofia Russo",
+    "Victor Hale"
+   ],
+   [
+    "108",
+    "Arjun Mehta",
+    "Victor Hale"
+   ],
+   [
+    "109",
+    "Chloe Dubois",
+    "Arjun Mehta"
+   ],
+   [
+    "110",
+    "Diego Santos",
+    "Arjun Mehta"
+   ],
+   [
+    "111",
+    "Hannah Lee",
+    "Grace Kim"
+   ],
+   [
+    "112",
+    "Marcus Wright",
+    "Grace Kim"
+   ],
+   [
+    "113",
+    "Priya Shah",
+    "Grace Kim"
+   ],
+   [
+    "114",
+    "Noah Keller",
+    "Omar Saleh"
+   ],
+   [
+    "115",
+    "Ella Brooks",
+    "Omar Saleh"
+   ],
+   [
+    "116",
+    "Kai Tanaka",
+    "Rosa Mendez"
+   ],
+   [
+    "117",
+    "Zoe Adams",
+    "Kai Tanaka"
+   ],
+   [
+    "118",
+    "Liam O'Neil",
+    "Kai Tanaka"
+   ],
+   [
+    "119",
+    "Iris Wu",
+    "Marcus Wright"
+   ],
+   [
+    "120",
+    "Felix Braun",
+    "Lina Novak"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT e.staff_id, e.full_name, m.full_name AS manager_name\nFROM staff AS e\nLEFT JOIN staff AS m ON m.staff_id = e.manager_id\nORDER BY e.staff_id;"
+ },
+ "SBP-B03-C03-Q007-S": {
+  "columns": [
+   "rows_returned",
+   "distinct_members"
+  ],
+  "rows": [
+   [
+    "19",
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS rows_returned,\n       COUNT(DISTINCT m.member_id) AS distinct_members\nFROM members AS m\nJOIN subscriptions AS s ON s.member_id = m.member_id;"
+ },
+ "SBP-B03-C03-Q009-S": {
+  "columns": [
+   "rows_with_where"
+  ],
+  "rows": [
+   [
+    "5"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS rows_with_where\nFROM members AS m\nLEFT JOIN subscriptions AS s ON s.member_id = m.member_id\nWHERE s.plan = 'annual';"
+ },
+ "SBP-B03-C03-Q009-T": {
+  "columns": [
+   "rows_with_on"
+  ],
+  "rows": [
+   [
+    "24"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS rows_with_on\nFROM members AS m\nLEFT JOIN subscriptions AS s\n       ON s.member_id = m.member_id\n      AND s.plan = 'annual';"
+ },
+ "SBP-B03-C03-Q010-S": {
+  "columns": [
+   "team_name",
+   "current_staff"
+  ],
+  "rows": [
+   [
+    "Platform",
+    "5"
+   ],
+   [
+    "Mobile",
+    "3"
+   ],
+   [
+    "Data",
+    "5"
+   ],
+   [
+    "Growth",
+    "2"
+   ],
+   [
+    "Support",
+    "3"
+   ],
+   [
+    "Design",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT t.team_name, COUNT(s.staff_id) AS current_staff\nFROM teams AS t\nLEFT JOIN staff AS s\n       ON s.team_id = t.team_id\n      AND s.left_on IS NULL\nGROUP BY t.team_id, t.team_name\nORDER BY t.team_id;"
+ },
+ "SBP-B03-C03-Q011-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "305"
+   ],
+   [
+    "309"
+   ],
+   [
+    "313"
+   ],
+   [
+    "317"
+   ],
+   [
+    "320"
+   ],
+   [
+    "321"
+   ],
+   [
+    "322"
+   ],
+   [
+    "323"
+   ],
+   [
+    "324"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id\nFROM members AS m\nWHERE NOT EXISTS (SELECT 1\n                  FROM workouts AS w\n                  WHERE w.member_id = m.member_id)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C03-Q011-T": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "305"
+   ],
+   [
+    "309"
+   ],
+   [
+    "313"
+   ],
+   [
+    "317"
+   ],
+   [
+    "320"
+   ],
+   [
+    "321"
+   ],
+   [
+    "322"
+   ],
+   [
+    "323"
+   ],
+   [
+    "324"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id FROM members\nEXCEPT\nSELECT member_id FROM workouts\nORDER BY member_id;"
+ },
+ "SBP-B03-C03-Q012-S": {
+  "columns": [
+   "title",
+   "count_star",
+   "entrants"
+  ],
+  "rows": [
+   [
+    "March Miles",
+    "6",
+    "6"
+   ],
+   [
+    "Yoga Week",
+    "4",
+    "4"
+   ],
+   [
+    "Spring Sprint",
+    "4",
+    "4"
+   ],
+   [
+    "April Climb",
+    "1",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT c.title,\n       COUNT(*) AS count_star,\n       COUNT(e.member_id) AS entrants\nFROM challenges AS c\nLEFT JOIN challenge_entries AS e ON e.challenge_id = c.challenge_id\nGROUP BY c.challenge_id, c.title\nORDER BY c.challenge_id;"
+ },
+ "SBP-B03-C03-Q013-S": {
+  "columns": [
+   "march_miles",
+   "yoga_week"
+  ],
+  "rows": [
+   [
+    "301",
+    "301"
+   ],
+   [
+    "302",
+    null
+   ],
+   [
+    null,
+    "304"
+   ],
+   [
+    "306",
+    null
+   ],
+   [
+    null,
+    "308"
+   ],
+   [
+    "310",
+    null
+   ],
+   [
+    "311",
+    null
+   ],
+   [
+    null,
+    "312"
+   ],
+   [
+    "316",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT a.member_id AS march_miles, b.member_id AS yoga_week\nFROM (SELECT member_id FROM challenge_entries WHERE challenge_id = 41) AS a\nFULL JOIN (SELECT member_id FROM challenge_entries WHERE challenge_id = 42) AS b\n       ON b.member_id = a.member_id\nORDER BY COALESCE(a.member_id, b.member_id);"
+ },
+ "SBP-B03-C03-Q014-S": {
+  "columns": [
+   "active_subscriptions",
+   "active_members"
+  ],
+  "rows": [
+   [
+    "14",
+    "13"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS active_subscriptions,\n       COUNT(DISTINCT member_id) AS active_members\nFROM subscriptions\nWHERE started_on <= DATE '2026-03-10'\n  AND (ended_on IS NULL OR ended_on > DATE '2026-03-10');"
+ },
+ "SBP-B03-C03-Q016-S": {
+  "columns": [
+   "joined_rows",
+   "summed_price"
+  ],
+  "rows": [
+   [
+    "4",
+    "48.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS joined_rows,\n       SUM(s.price) AS summed_price\nFROM subscriptions AS s\nJOIN charges AS c ON c.subscription_id = s.subscription_id\nWHERE s.member_id = 301;"
+ },
+ "SBP-B03-C03-Q017-S": {
+  "columns": [
+   "member_id",
+   "total_paid",
+   "workout_minutes"
+  ],
+  "rows": [
+   [
+    "301",
+    "36.00",
+    "310"
+   ],
+   [
+    "302",
+    "132.00",
+    "145"
+   ],
+   [
+    "311",
+    "132.00",
+    "255"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id,\n       COALESCE(p.paid, 0) AS total_paid,\n       COALESCE(w.minutes, 0) AS workout_minutes\nFROM members AS m\nLEFT JOIN (SELECT s.member_id, SUM(c.amount) AS paid\n           FROM subscriptions AS s\n           JOIN charges AS c ON c.subscription_id = s.subscription_id\n           WHERE c.status = 'paid'\n           GROUP BY s.member_id) AS p ON p.member_id = m.member_id\nLEFT JOIN (SELECT member_id, SUM(minutes) AS minutes\n           FROM workouts\n           GROUP BY member_id) AS w ON w.member_id = m.member_id\nWHERE m.member_id IN (301, 302, 311)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C03-Q017-X": {
+  "columns": [
+   "inflated_paid",
+   "inflated_minutes"
+  ],
+  "rows": [
+   [
+    "216.00",
+    "930"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT SUM(c.amount) AS inflated_paid,\n       SUM(w.minutes) AS inflated_minutes\nFROM subscriptions AS s\nJOIN charges AS c ON c.subscription_id = s.subscription_id\n                 AND c.status = 'paid'\nJOIN workouts AS w ON w.member_id = s.member_id\nWHERE s.member_id = 301;"
+ },
+ "SBP-B03-C03-Q018-S": {
+  "columns": [
+   "result_rows"
+  ],
+  "rows": [
+   [
+    "78"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS result_rows\nFROM members AS m\nLEFT JOIN workouts AS w ON w.member_id = m.member_id\nLEFT JOIN logins AS l ON l.member_id = m.member_id\nWHERE m.member_id = 301;"
+ },
+ "SBP-B03-C03-Q019-S": {
+  "columns": [
+   "accepted_requests",
+   "friendships"
+  ],
+  "rows": [
+   [
+    "11",
+    "10"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS accepted_requests,\n       COUNT(DISTINCT (LEAST(sender_id, receiver_id),\n                       GREATEST(sender_id, receiver_id))) AS friendships\nFROM friend_requests\nWHERE status = 'accepted';"
+ },
+ "SBP-B03-C03-Q020-S": {
+  "columns": [
+   "team_id",
+   "person_a",
+   "person_b",
+   "salary"
+  ],
+  "rows": [
+   [
+    "1",
+    "Lina Novak",
+    "Ben Carter",
+    "140000.00"
+   ],
+   [
+    "3",
+    "Hannah Lee",
+    "Priya Shah",
+    "98000.00"
+   ],
+   [
+    "5",
+    "Zoe Adams",
+    "Liam O'Neil",
+    "62000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT a.team_id,\n       a.full_name AS person_a,\n       b.full_name AS person_b,\n       a.salary\nFROM staff AS a\nJOIN staff AS b ON b.team_id = a.team_id\n               AND b.salary = a.salary\n               AND a.staff_id < b.staff_id\nORDER BY a.team_id, a.staff_id;"
+ },
+ "SBP-B03-C03-Q021-S": {
+  "columns": [
+   "member_id",
+   "display_name",
+   "referred_by_name"
+  ],
+  "rows": [
+   [
+    "302",
+    "Ben Ortiz",
+    "Ava Chen"
+   ],
+   [
+    "304",
+    "Dana Weiss",
+    "Ava Chen"
+   ],
+   [
+    "306",
+    "Femi Adeyemi",
+    "Chidi Okafor"
+   ],
+   [
+    "310",
+    "Jade Moreau",
+    "Dana Weiss"
+   ],
+   [
+    "311",
+    "Kofi Mensah",
+    "Chidi Okafor"
+   ],
+   [
+    "312",
+    "Lea Fontaine",
+    "Jade Moreau"
+   ],
+   [
+    "314",
+    "Nora Haddad",
+    "Ben Ortiz"
+   ],
+   [
+    "319",
+    "Rhea Kapoor",
+    "Kofi Mensah"
+   ],
+   [
+    "321",
+    "Tess Moreau",
+    "Jade Moreau"
+   ],
+   [
+    "324",
+    "Yara Khoury",
+    "Nora Haddad"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id,\n       m.display_name,\n       r.display_name AS referred_by_name\nFROM members AS m\nJOIN members AS r ON r.member_id = m.referred_by\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C03-Q022-S": {
+  "columns": [
+   "title",
+   "workouts_during"
+  ],
+  "rows": [
+   [
+    "March Miles",
+    "27"
+   ],
+   [
+    "Yoga Week",
+    "12"
+   ],
+   [
+    "Spring Sprint",
+    "0"
+   ],
+   [
+    "April Climb",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT c.title, COUNT(w.workout_id) AS workouts_during\nFROM challenges AS c\nLEFT JOIN challenge_entries AS e ON e.challenge_id = c.challenge_id\nLEFT JOIN workouts AS w\n       ON w.member_id = e.member_id\n      AND w.started_at >= c.starts_on\n      AND w.started_at < c.ends_on + 1\nGROUP BY c.challenge_id, c.title\nORDER BY c.challenge_id;"
+ },
+ "SBP-B03-C03-Q023-S": {
+  "columns": [
+   "full_name",
+   "salary",
+   "manager_name",
+   "manager_salary"
+  ],
+  "rows": [
+   [
+    "Diego Santos",
+    "158000.00",
+    "Arjun Mehta",
+    "150000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT e.full_name,\n       e.salary,\n       m.full_name AS manager_name,\n       m.salary AS manager_salary\nFROM staff AS e\nJOIN staff AS m ON m.staff_id = e.manager_id\nWHERE e.salary > m.salary\nORDER BY e.staff_id;"
+ },
+ "SBP-B03-C03-Q024-S": {
+  "columns": [
+   "member_id",
+   "friends"
+  ],
+  "rows": [
+   [
+    "302",
+    "3"
+   ],
+   [
+    "304",
+    "3"
+   ],
+   [
+    "311",
+    "3"
+   ],
+   [
+    "301",
+    "2"
+   ],
+   [
+    "303",
+    "2"
+   ],
+   [
+    "306",
+    "2"
+   ],
+   [
+    "310",
+    "2"
+   ],
+   [
+    "312",
+    "1"
+   ],
+   [
+    "314",
+    "1"
+   ],
+   [
+    "319",
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, COUNT(*) AS friends\nFROM (SELECT sender_id AS member_id, receiver_id AS friend_id\n      FROM friend_requests WHERE status = 'accepted'\n      UNION\n      SELECT receiver_id, sender_id\n      FROM friend_requests WHERE status = 'accepted') AS f\nGROUP BY member_id\nORDER BY friends DESC, member_id;"
+ },
+ "SBP-B03-C03-Q025-S": {
+  "columns": [
+   "day",
+   "logins"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "1"
+   ],
+   [
+    "2026-03-02",
+    "1"
+   ],
+   [
+    "2026-03-03",
+    "2"
+   ],
+   [
+    "2026-03-04",
+    "1"
+   ],
+   [
+    "2026-03-05",
+    "1"
+   ],
+   [
+    "2026-03-06",
+    "1"
+   ],
+   [
+    "2026-03-07",
+    "1"
+   ],
+   [
+    "2026-03-08",
+    "1"
+   ],
+   [
+    "2026-03-09",
+    "1"
+   ],
+   [
+    "2026-03-10",
+    "1"
+   ],
+   [
+    "2026-03-11",
+    "0"
+   ],
+   [
+    "2026-03-12",
+    "1"
+   ],
+   [
+    "2026-03-13",
+    "1"
+   ],
+   [
+    "2026-03-14",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT d::date AS day, COUNT(l.login_id) AS logins\nFROM generate_series(DATE '2026-03-01', DATE '2026-03-14',\n                     INTERVAL '1 day') AS d\nLEFT JOIN logins AS l\n       ON l.member_id = 301\n      AND l.logged_in_at >= d\n      AND l.logged_in_at < d + INTERVAL '1 day'\nGROUP BY d\nORDER BY d;"
+ },
+ "SBP-B03-C03-Q026-S": {
+  "columns": [
+   "friend_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "302",
+    "Ben Ortiz"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH friends AS (\n    SELECT sender_id AS member_id, receiver_id AS friend_id\n    FROM friend_requests WHERE status = 'accepted'\n    UNION\n    SELECT receiver_id, sender_id\n    FROM friend_requests WHERE status = 'accepted'\n)\nSELECT a.friend_id, m.display_name\nFROM friends AS a\nJOIN friends AS b ON b.friend_id = a.friend_id\nJOIN members AS m ON m.member_id = a.friend_id\nWHERE a.member_id = 301\n  AND b.member_id = 304\nORDER BY a.friend_id;"
+ },
+ "SBP-B03-C03-Q027-S": {
+  "columns": [
+   "full_name",
+   "manager_name",
+   "skip_level_name"
+  ],
+  "rows": [
+   [
+    "Rosa Mendez",
+    null,
+    null
+   ],
+   [
+    "Victor Hale",
+    "Rosa Mendez",
+    null
+   ],
+   [
+    "Grace Kim",
+    "Rosa Mendez",
+    null
+   ],
+   [
+    "Omar Saleh",
+    "Rosa Mendez",
+    null
+   ],
+   [
+    "Lina Novak",
+    "Victor Hale",
+    "Rosa Mendez"
+   ],
+   [
+    "Ben Carter",
+    "Victor Hale",
+    "Rosa Mendez"
+   ],
+   [
+    "Sofia Russo",
+    "Victor Hale",
+    "Rosa Mendez"
+   ],
+   [
+    "Arjun Mehta",
+    "Victor Hale",
+    "Rosa Mendez"
+   ],
+   [
+    "Chloe Dubois",
+    "Arjun Mehta",
+    "Victor Hale"
+   ],
+   [
+    "Diego Santos",
+    "Arjun Mehta",
+    "Victor Hale"
+   ],
+   [
+    "Hannah Lee",
+    "Grace Kim",
+    "Rosa Mendez"
+   ],
+   [
+    "Marcus Wright",
+    "Grace Kim",
+    "Rosa Mendez"
+   ],
+   [
+    "Priya Shah",
+    "Grace Kim",
+    "Rosa Mendez"
+   ],
+   [
+    "Noah Keller",
+    "Omar Saleh",
+    "Rosa Mendez"
+   ],
+   [
+    "Ella Brooks",
+    "Omar Saleh",
+    "Rosa Mendez"
+   ],
+   [
+    "Kai Tanaka",
+    "Rosa Mendez",
+    null
+   ],
+   [
+    "Zoe Adams",
+    "Kai Tanaka",
+    "Rosa Mendez"
+   ],
+   [
+    "Liam O'Neil",
+    "Kai Tanaka",
+    "Rosa Mendez"
+   ],
+   [
+    "Iris Wu",
+    "Marcus Wright",
+    "Grace Kim"
+   ],
+   [
+    "Felix Braun",
+    "Lina Novak",
+    "Victor Hale"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT e.full_name,\n       m.full_name AS manager_name,\n       mm.full_name AS skip_level_name\nFROM staff AS e\nLEFT JOIN staff AS m ON m.staff_id = e.manager_id\nLEFT JOIN staff AS mm ON mm.staff_id = m.manager_id\nORDER BY e.staff_id;"
+ },
+ "SBP-B03-C03-Q029-S": {
+  "columns": [
+   "rows_returned"
+  ],
+  "rows": [
+   [
+    "134"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS rows_returned\nFROM members AS m\nLEFT JOIN subscriptions AS s\n       ON s.member_id = m.member_id OR s.plan = 'annual';"
+ },
+ "SBP-B03-C03-Q030-S": {
+  "columns": [
+   "owner_id",
+   "name"
+  ],
+  "rows": [
+   [
+    "6",
+    "Marcus Bell"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT o.owner_id, o.name\nFROM owners AS o\nWHERE EXISTS (SELECT 1 FROM leads AS l WHERE l.owner_id = o.owner_id)\n  AND NOT EXISTS (SELECT 1\n                  FROM leads AS l\n                  JOIN deals AS d ON d.lead_id = l.lead_id\n                  WHERE l.owner_id = o.owner_id)\nORDER BY o.owner_id;"
+ },
+ "SBP-B03-C03-Q031-S": {
+  "columns": [
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "305",
+    "Elif Yilmaz"
+   ],
+   [
+    "313",
+    "Mateo Silva"
+   ],
+   [
+    "317",
+    "Quinn Ross"
+   ],
+   [
+    "320",
+    "Sami Nasser"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id, m.display_name\nFROM members AS m\nWHERE EXISTS (SELECT 1\n              FROM subscriptions AS s\n              JOIN charges AS c ON c.subscription_id = s.subscription_id\n              WHERE s.member_id = m.member_id\n                AND c.status = 'paid')\n  AND NOT EXISTS (SELECT 1 FROM workouts AS w WHERE w.member_id = m.member_id)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C03-Q032-S": {
+  "columns": [
+   "result_rows",
+   "members_kept"
+  ],
+  "rows": [
+   [
+    "31",
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS result_rows,\n       COUNT(DISTINCT m.member_id) AS members_kept\nFROM members AS m\nLEFT JOIN subscriptions AS s ON s.member_id = m.member_id\nJOIN charges AS c ON c.subscription_id = s.subscription_id;"
+ },
+ "SBP-B03-C03-Q033-S": {
+  "columns": [
+   "charge_id",
+   "subscription_id",
+   "status",
+   "charged_at",
+   "started_on",
+   "ended_on"
+  ],
+  "rows": [
+   [
+    "8023",
+    "7016",
+    "refunded",
+    "2026-03-09 10:05:00+00",
+    "2026-03-08",
+    "2026-03-09"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT c.charge_id, c.subscription_id, c.status, c.charged_at,\n       s.started_on, s.ended_on\nFROM charges AS c\nJOIN subscriptions AS s ON s.subscription_id = c.subscription_id\nWHERE c.charged_at < s.started_on\n   OR (s.ended_on IS NOT NULL AND c.charged_at >= s.ended_on)\nORDER BY c.charge_id;"
+ },
+ "SBP-B03-C03-Q034-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "301"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH march AS (\n    SELECT challenge_id\n    FROM challenges\n    WHERE starts_on >= DATE '2026-03-01'\n      AND starts_on < DATE '2026-04-01'\n)\nSELECT e.member_id\nFROM challenge_entries AS e\nJOIN march AS ma ON ma.challenge_id = e.challenge_id\nGROUP BY e.member_id\nHAVING COUNT(DISTINCT e.challenge_id) = (SELECT COUNT(*) FROM march)\nORDER BY e.member_id;"
+ },
+ "SBP-B03-C03-Q034-T": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "301"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id\nFROM members AS m\nWHERE NOT EXISTS (\n        SELECT 1\n        FROM challenges AS c\n        WHERE c.starts_on >= DATE '2026-03-01'\n          AND c.starts_on < DATE '2026-04-01'\n          AND NOT EXISTS (SELECT 1\n                          FROM challenge_entries AS e\n                          WHERE e.challenge_id = c.challenge_id\n                            AND e.member_id = m.member_id))\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C03-Q035-S": {
+  "columns": [
+   "member_id",
+   "logins",
+   "workout_minutes",
+   "net_paid",
+   "friends"
+  ],
+  "rows": [
+   [
+    "301",
+    "13",
+    "310",
+    "36.00",
+    "2"
+   ],
+   [
+    "302",
+    "7",
+    "145",
+    "132.00",
+    "3"
+   ],
+   [
+    "303",
+    "2",
+    "100",
+    "120.00",
+    "2"
+   ],
+   [
+    "304",
+    "3",
+    "120",
+    "24.00",
+    "3"
+   ],
+   [
+    "305",
+    "0",
+    "0",
+    "18.00",
+    "0"
+   ],
+   [
+    "306",
+    "6",
+    "155",
+    "24.00",
+    "2"
+   ],
+   [
+    "307",
+    "2",
+    "120",
+    "12.00",
+    "0"
+   ],
+   [
+    "308",
+    "4",
+    "130",
+    "120.00",
+    "0"
+   ],
+   [
+    "309",
+    "1",
+    "0",
+    "0.00",
+    "0"
+   ],
+   [
+    "310",
+    "7",
+    "148",
+    "24.00",
+    "2"
+   ],
+   [
+    "311",
+    "9",
+    "255",
+    "132.00",
+    "3"
+   ],
+   [
+    "312",
+    "4",
+    "60",
+    "18.00",
+    "1"
+   ],
+   [
+    "313",
+    "0",
+    "0",
+    "12.00",
+    "0"
+   ],
+   [
+    "314",
+    "3",
+    "60",
+    "12.00",
+    "1"
+   ],
+   [
+    "315",
+    "1",
+    "20",
+    "0.00",
+    "0"
+   ],
+   [
+    "316",
+    "5",
+    "165",
+    "120.00",
+    "0"
+   ],
+   [
+    "317",
+    "1",
+    "0",
+    "0.00",
+    "0"
+   ],
+   [
+    "318",
+    "3",
+    "30",
+    "0.00",
+    "0"
+   ],
+   [
+    "319",
+    "3",
+    "80",
+    "12.00",
+    "1"
+   ],
+   [
+    "320",
+    "0",
+    "0",
+    "12.00",
+    "0"
+   ],
+   [
+    "321",
+    "0",
+    "0",
+    "0.00",
+    "0"
+   ],
+   [
+    "322",
+    "0",
+    "0",
+    "0.00",
+    "0"
+   ],
+   [
+    "323",
+    "0",
+    "0",
+    "0.00",
+    "0"
+   ],
+   [
+    "324",
+    "0",
+    "0",
+    "0.00",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH l AS (SELECT member_id, COUNT(*) AS logins\n           FROM logins GROUP BY member_id),\n     w AS (SELECT member_id, SUM(minutes) AS minutes\n           FROM workouts GROUP BY member_id),\n     p AS (SELECT s.member_id,\n                  SUM(CASE c.status WHEN 'paid' THEN c.amount\n                                    WHEN 'refunded' THEN -c.amount\n                                    ELSE 0 END) AS net_paid\n           FROM subscriptions AS s\n           JOIN charges AS c ON c.subscription_id = s.subscription_id\n           GROUP BY s.member_id),\n     f AS (SELECT member_id, COUNT(*) AS friends\n           FROM (SELECT sender_id AS member_id, receiver_id AS friend_id\n                 FROM friend_requests WHERE status = 'accepted'\n                 UNION\n                 SELECT receiver_id, sender_id\n                 FROM friend_requests WHERE status = 'accepted') AS x\n           GROUP BY member_id)\nSELECT m.member_id,\n       COALESCE(l.logins, 0) AS logins,\n       COALESCE(w.minutes, 0) AS workout_minutes,\n       COALESCE(p.net_paid, 0.00) AS net_paid,\n       COALESCE(f.friends, 0) AS friends\nFROM members AS m\nLEFT JOIN l ON l.member_id = m.member_id\nLEFT JOIN w ON w.member_id = m.member_id\nLEFT JOIN p ON p.member_id = m.member_id\nLEFT JOIN f ON f.member_id = m.member_id\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C04-Q001-S": {
+  "columns": [
+   "activity",
+   "workouts",
+   "total_minutes"
+  ],
+  "rows": [
+   [
+    "run",
+    "19",
+    "613"
+   ],
+   [
+    "ride",
+    "6",
+    "470"
+   ],
+   [
+    "yoga",
+    "8",
+    "345"
+   ],
+   [
+    "swim",
+    "5",
+    "240"
+   ],
+   [
+    "strength",
+    "6",
+    "230"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT activity,\n       COUNT(*) AS workouts,\n       SUM(minutes) AS total_minutes\nFROM workouts\nGROUP BY activity\nORDER BY total_minutes DESC, activity;"
+ },
+ "SBP-B03-C04-Q002-S": {
+  "columns": [
+   "avg_known",
+   "avg_missing_as_zero",
+   "integer_division"
+  ],
+  "rows": [
+   [
+    "378.97",
+    "335.91",
+    "335"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT ROUND(AVG(calories), 2) AS avg_known,\n       ROUND(AVG(COALESCE(calories, 0)), 2) AS avg_missing_as_zero,\n       SUM(calories) / COUNT(*) AS integer_division\nFROM workouts;"
+ },
+ "SBP-B03-C04-Q003-S": {
+  "columns": [
+   "naive_total",
+   "paid",
+   "refunded",
+   "net_collected"
+  ],
+  "rows": [
+   [
+    "894.00",
+    "840.00",
+    "12.00",
+    "828.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT SUM(amount) AS naive_total,\n       SUM(amount) FILTER (WHERE status = 'paid') AS paid,\n       SUM(amount) FILTER (WHERE status = 'refunded') AS refunded,\n       SUM(amount) FILTER (WHERE status = 'paid')\n         - SUM(amount) FILTER (WHERE status = 'refunded') AS net_collected\nFROM charges;"
+ },
+ "SBP-B03-C04-Q004-S": {
+  "error": {
+   "sqlstate": "42803",
+   "message": "column \"staff.full_name\" must appear in the GROUP BY clause or be used in an aggregate function"
+  },
+  "pre": [],
+  "sql": "SELECT team_id, full_name, AVG(salary)\nFROM staff\nGROUP BY team_id;"
+ },
+ "SBP-B03-C04-Q005-S": {
+  "columns": [
+   "logins",
+   "members_who_logged_in"
+  ],
+  "rows": [
+   [
+    "74",
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS logins,\n       COUNT(DISTINCT member_id) AS members_who_logged_in\nFROM logins;"
+ },
+ "SBP-B03-C04-Q006-S": {
+  "columns": [
+   "team_name",
+   "headcount",
+   "salaried",
+   "avg_salary"
+  ],
+  "rows": [
+   [
+    "Platform",
+    "5",
+    "5",
+    "139000.00"
+   ],
+   [
+    "Mobile",
+    "3",
+    "3",
+    "142000.00"
+   ],
+   [
+    "Data",
+    "5",
+    "4",
+    "123250.00"
+   ],
+   [
+    "Growth",
+    "2",
+    "2",
+    "121000.00"
+   ],
+   [
+    "Support",
+    "3",
+    "3",
+    "73000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT t.team_name,\n       COUNT(*) AS headcount,\n       COUNT(s.salary) AS salaried,\n       ROUND(AVG(s.salary), 2) AS avg_salary\nFROM staff AS s\nJOIN teams AS t ON t.team_id = s.team_id\nWHERE s.left_on IS NULL\nGROUP BY t.team_id, t.team_name\nORDER BY t.team_id;"
+ },
+ "SBP-B03-C04-Q007-S": {
+  "columns": [
+   "activity",
+   "longest_minutes"
+  ],
+  "rows": [
+   [
+    "ride",
+    "120"
+   ],
+   [
+    "run",
+    "50"
+   ],
+   [
+    "strength",
+    "50"
+   ],
+   [
+    "swim",
+    "55"
+   ],
+   [
+    "yoga",
+    "60"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT activity, MAX(minutes) AS longest_minutes\nFROM workouts\nGROUP BY activity\nORDER BY activity;"
+ },
+ "SBP-B03-C04-Q008-S": {
+  "columns": [
+   "member_id",
+   "logins"
+  ],
+  "rows": [
+   [
+    "301",
+    "13"
+   ],
+   [
+    "311",
+    "9"
+   ],
+   [
+    "302",
+    "7"
+   ],
+   [
+    "310",
+    "7"
+   ],
+   [
+    "306",
+    "6"
+   ],
+   [
+    "316",
+    "5"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, COUNT(*) AS logins\nFROM logins\nGROUP BY member_id\nHAVING COUNT(*) >= 5\nORDER BY logins DESC, member_id;"
+ },
+ "SBP-B03-C04-Q009-S": {
+  "columns": [
+   "month",
+   "paid",
+   "failed",
+   "refunded"
+  ],
+  "rows": [
+   [
+    "2026-01-01",
+    "5",
+    "0",
+    "0"
+   ],
+   [
+    "2026-02-01",
+    "9",
+    "0",
+    "0"
+   ],
+   [
+    "2026-03-01",
+    "12",
+    "4",
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT date_trunc('month', charged_at)::date AS month,\n       COUNT(*) FILTER (WHERE status = 'paid') AS paid,\n       COUNT(*) FILTER (WHERE status = 'failed') AS failed,\n       COUNT(*) FILTER (WHERE status = 'refunded') AS refunded\nFROM charges\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C04-Q010-S": {
+  "columns": [
+   "month",
+   "net_cash"
+  ],
+  "rows": [
+   [
+    "2026-01-01",
+    "165.00"
+   ],
+   [
+    "2026-02-01",
+    "210.00"
+   ],
+   [
+    "2026-03-01",
+    "453.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT date_trunc('month', charged_at)::date AS month,\n       SUM(CASE status WHEN 'paid' THEN amount\n                       WHEN 'refunded' THEN -amount\n                       ELSE 0 END) AS net_cash\nFROM charges\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C04-Q012-S": {
+  "columns": [
+   "iso_weekday",
+   "day_name",
+   "logins"
+  ],
+  "rows": [
+   [
+    "1",
+    "Mon",
+    "16"
+   ],
+   [
+    "2",
+    "Tue",
+    "13"
+   ],
+   [
+    "3",
+    "Wed",
+    "7"
+   ],
+   [
+    "4",
+    "Thu",
+    "9"
+   ],
+   [
+    "5",
+    "Fri",
+    "9"
+   ],
+   [
+    "6",
+    "Sat",
+    "8"
+   ],
+   [
+    "7",
+    "Sun",
+    "12"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT EXTRACT(ISODOW FROM logged_in_at) AS iso_weekday,\n       to_char(logged_in_at, 'Dy') AS day_name,\n       COUNT(*) AS logins\nFROM logins\nGROUP BY 1, 2\nORDER BY 1;"
+ },
+ "SBP-B03-C04-Q013-S": {
+  "columns": [
+   "subscribed",
+   "all_members",
+   "pct"
+  ],
+  "rows": [
+   [
+    "17",
+    "24",
+    "70.8"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(DISTINCT s.member_id) AS subscribed,\n       (SELECT COUNT(*) FROM members) AS all_members,\n       ROUND(100.0 * COUNT(DISTINCT s.member_id)\n             / (SELECT COUNT(*) FROM members), 1) AS pct\nFROM subscriptions AS s;"
+ },
+ "SBP-B03-C04-Q014-S": {
+  "columns": [
+   "per_workout",
+   "per_member"
+  ],
+  "rows": [
+   [
+    "43.14",
+    "46.13"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT ROUND((SELECT AVG(minutes) FROM workouts), 2) AS per_workout,\n       ROUND(AVG(member_avg), 2) AS per_member\nFROM (SELECT member_id, AVG(minutes) AS member_avg\n      FROM workouts\n      GROUP BY member_id) AS per_member;"
+ },
+ "SBP-B03-C04-Q015-S": {
+  "columns": [
+   "paying_members",
+   "avg_net_per_paying_member"
+  ],
+  "rows": [
+   [
+    "16",
+    "51.75"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS paying_members,\n       ROUND(AVG(net), 2) AS avg_net_per_paying_member\nFROM (SELECT s.member_id,\n             SUM(CASE c.status WHEN 'paid' THEN c.amount\n                               WHEN 'refunded' THEN -c.amount\n                               ELSE 0 END) AS net\n      FROM subscriptions AS s\n      JOIN charges AS c ON c.subscription_id = s.subscription_id\n      GROUP BY s.member_id) AS per_member\nWHERE net > 0;"
+ },
+ "SBP-B03-C04-Q016-S": {
+  "columns": [
+   "median_cont",
+   "median_disc",
+   "mean"
+  ],
+  "rows": [
+   [
+    "40",
+    "40",
+    "43.14"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY minutes) AS median_cont,\n       percentile_disc(0.5) WITHIN GROUP (ORDER BY minutes) AS median_disc,\n       ROUND(AVG(minutes), 2) AS mean\nFROM workouts;"
+ },
+ "SBP-B03-C04-Q017-S": {
+  "columns": [
+   "week_starting",
+   "active_members"
+  ],
+  "rows": [
+   [
+    "2026-02-23",
+    "6"
+   ],
+   [
+    "2026-03-02",
+    "14"
+   ],
+   [
+    "2026-03-09",
+    "9"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT date_trunc('week', logged_in_at)::date AS week_starting,\n       COUNT(DISTINCT member_id) AS active_members\nFROM logins\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C04-Q018-S": {
+  "columns": [
+   "member_id",
+   "activities"
+  ],
+  "rows": [
+   [
+    "301",
+    "ride, run, strength, yoga"
+   ],
+   [
+    "302",
+    "ride, run"
+   ],
+   [
+    "303",
+    "swim"
+   ],
+   [
+    "304",
+    "run, yoga"
+   ],
+   [
+    "306",
+    "run, strength"
+   ],
+   [
+    "307",
+    "ride"
+   ],
+   [
+    "308",
+    "swim, yoga"
+   ],
+   [
+    "310",
+    "run"
+   ],
+   [
+    "311",
+    "ride, run, strength"
+   ],
+   [
+    "312",
+    "yoga"
+   ],
+   [
+    "314",
+    "run"
+   ],
+   [
+    "315",
+    "strength"
+   ],
+   [
+    "316",
+    "ride, swim"
+   ],
+   [
+    "318",
+    "run"
+   ],
+   [
+    "319",
+    "run, yoga"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id,\n       string_agg(DISTINCT activity, ', ' ORDER BY activity) AS activities\nFROM workouts\nGROUP BY member_id\nORDER BY member_id;"
+ },
+ "SBP-B03-C04-Q019-S": {
+  "columns": [
+   "email_key",
+   "accounts",
+   "member_ids"
+  ],
+  "rows": [
+   [
+    "quinn.ross@example.com",
+    "2",
+    "317, 318"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT LOWER(email) AS email_key,\n       COUNT(*) AS accounts,\n       string_agg(member_id::text, ', ' ORDER BY member_id) AS member_ids\nFROM members\nGROUP BY LOWER(email)\nHAVING COUNT(*) > 1;"
+ },
+ "SBP-B03-C04-Q020-S": {
+  "columns": [
+   "name_groups",
+   "quinn_rows",
+   "quinn_logins"
+  ],
+  "rows": [
+   [
+    "16",
+    "1",
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS name_groups,\n       COUNT(*) FILTER (WHERE display_name = 'Quinn Ross') AS quinn_rows,\n       MAX(logins) FILTER (WHERE display_name = 'Quinn Ross') AS quinn_logins\nFROM (SELECT m.display_name, COUNT(*) AS logins\n      FROM logins AS l\n      JOIN members AS m ON m.member_id = l.member_id\n      GROUP BY m.display_name) AS by_name;"
+ },
+ "SBP-B03-C04-Q021-S": {
+  "columns": [
+   "active_subscriptions",
+   "mrr"
+  ],
+  "rows": [
+   [
+    "14",
+    "152.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS active_subscriptions,\n       ROUND(SUM(CASE plan WHEN 'monthly' THEN price\n                           ELSE price / 12 END), 2) AS mrr\nFROM subscriptions\nWHERE started_on <= DATE '2026-03-31'\n  AND (ended_on IS NULL OR ended_on > DATE '2026-03-31');"
+ },
+ "SBP-B03-C04-Q022-S": {
+  "columns": [
+   "plan",
+   "net_cash",
+   "pct"
+  ],
+  "rows": [
+   [
+    "annual",
+    "600.00",
+    "72.5"
+   ],
+   [
+    "monthly",
+    "228.00",
+    "27.5"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.plan,\n       SUM(CASE c.status WHEN 'paid' THEN c.amount\n                         WHEN 'refunded' THEN -c.amount\n                         ELSE 0 END) AS net_cash,\n       ROUND(100 * SUM(CASE c.status WHEN 'paid' THEN c.amount\n                                     WHEN 'refunded' THEN -c.amount\n                                     ELSE 0 END)\n             / SUM(SUM(CASE c.status WHEN 'paid' THEN c.amount\n                                     WHEN 'refunded' THEN -c.amount\n                                     ELSE 0 END)) OVER (), 1) AS pct\nFROM subscriptions AS s\nJOIN charges AS c ON c.subscription_id = s.subscription_id\nGROUP BY s.plan\nORDER BY s.plan;"
+ },
+ "SBP-B03-C04-Q023-S": {
+  "columns": [
+   "integer_ratio",
+   "numeric_ratio"
+  ],
+  "rows": [
+   [
+    "0",
+    "0.667"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(DISTINCT member_id) FILTER (WHERE event_name = 'subscribe')\n       / COUNT(DISTINCT member_id) FILTER (WHERE event_name = 'view_pricing')\n         AS integer_ratio,\n       ROUND(COUNT(DISTINCT member_id) FILTER (WHERE event_name = 'subscribe')::numeric\n             / COUNT(DISTINCT member_id) FILTER (WHERE event_name = 'view_pricing'), 3)\n         AS numeric_ratio\nFROM app_events;"
+ },
+ "SBP-B03-C04-Q024-S": {
+  "columns": [
+   "month",
+   "failed",
+   "attempts",
+   "failed_pct"
+  ],
+  "rows": [
+   [
+    "2026-01-01",
+    "0",
+    "5",
+    "0.0"
+   ],
+   [
+    "2026-02-01",
+    "0",
+    "9",
+    "0.0"
+   ],
+   [
+    "2026-03-01",
+    "4",
+    "16",
+    "25.0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT date_trunc('month', charged_at)::date AS month,\n       COUNT(*) FILTER (WHERE status = 'failed') AS failed,\n       COUNT(*) FILTER (WHERE status IN ('paid', 'failed')) AS attempts,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'failed')\n             / NULLIF(COUNT(*) FILTER (WHERE status IN ('paid', 'failed')), 0), 1)\n         AS failed_pct\nFROM charges\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C04-Q025-S": {
+  "columns": [
+   "team",
+   "total_salary"
+  ],
+  "rows": [
+   [
+    "1",
+    "695000.00"
+   ],
+   [
+    "2",
+    "426000.00"
+   ],
+   [
+    "3",
+    "493000.00"
+   ],
+   [
+    "4",
+    "242000.00"
+   ],
+   [
+    "5",
+    "219000.00"
+   ],
+   [
+    "no team",
+    "210000.00"
+   ],
+   [
+    "all teams",
+    "2285000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT CASE WHEN GROUPING(team_id) = 1 THEN 'all teams'\n            ELSE COALESCE(team_id::text, 'no team') END AS team,\n       SUM(salary) AS total_salary\nFROM staff\nWHERE left_on IS NULL\nGROUP BY ROLLUP (team_id)\nORDER BY GROUPING(team_id), team_id;"
+ },
+ "SBP-B03-C04-Q026-S": {
+  "columns": [
+   "member_id",
+   "time_to_first_workout"
+  ],
+  "rows": [
+   [
+    "314",
+    "00:40:00"
+   ],
+   [
+    "315",
+    "00:29:00"
+   ],
+   [
+    "316",
+    "00:20:00"
+   ],
+   [
+    "318",
+    "1 day 00:20:00"
+   ],
+   [
+    "319",
+    "00:30:00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id,\n       MIN(w.started_at) - m.signed_up_at AS time_to_first_workout\nFROM members AS m\nJOIN workouts AS w ON w.member_id = m.member_id\nWHERE m.signed_up_at >= '2026-03-01'\nGROUP BY m.member_id, m.signed_up_at\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C04-Q027-S": {
+  "columns": [
+   "member_id",
+   "top_activity",
+   "activities_tried"
+  ],
+  "rows": [
+   [
+    "301",
+    "run",
+    "4"
+   ],
+   [
+    "302",
+    "ride",
+    "2"
+   ],
+   [
+    "303",
+    "swim",
+    "1"
+   ],
+   [
+    "304",
+    "yoga",
+    "2"
+   ],
+   [
+    "306",
+    "run",
+    "2"
+   ],
+   [
+    "307",
+    "ride",
+    "1"
+   ],
+   [
+    "308",
+    "yoga",
+    "2"
+   ],
+   [
+    "310",
+    "run",
+    "1"
+   ],
+   [
+    "311",
+    "strength",
+    "3"
+   ],
+   [
+    "312",
+    "yoga",
+    "1"
+   ],
+   [
+    "314",
+    "run",
+    "1"
+   ],
+   [
+    "315",
+    "strength",
+    "1"
+   ],
+   [
+    "316",
+    "swim",
+    "2"
+   ],
+   [
+    "318",
+    "run",
+    "1"
+   ],
+   [
+    "319",
+    "run",
+    "2"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id,\n       mode() WITHIN GROUP (ORDER BY activity) AS top_activity,\n       COUNT(DISTINCT activity) AS activities_tried\nFROM workouts\nGROUP BY member_id\nORDER BY member_id;"
+ },
+ "SBP-B03-C04-Q028-S": {
+  "columns": [
+   "avg_per_member"
+  ],
+  "rows": [
+   [
+    "1.83"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT ROUND(AVG(n), 2) AS avg_per_member\nFROM (SELECT m.member_id, COUNT(w.workout_id) AS n\n      FROM members AS m\n      LEFT JOIN workouts AS w ON w.member_id = m.member_id\n      GROUP BY m.member_id) AS per_member;"
+ },
+ "SBP-B03-C04-Q029-S": {
+  "columns": [
+   "net",
+   "per_member",
+   "per_active_member",
+   "per_paying_member"
+  ],
+  "rows": [
+   [
+    "453.00",
+    "18.88",
+    "26.65",
+    "37.75"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH march_cash AS (\n    SELECT SUM(CASE status WHEN 'paid' THEN amount\n                           WHEN 'refunded' THEN -amount\n                           ELSE 0 END) AS net\n    FROM charges\n    WHERE charged_at >= '2026-03-01' AND charged_at < '2026-04-01'\n),\nusers AS (\n    SELECT (SELECT COUNT(*) FROM members\n            WHERE signed_up_at < '2026-04-01') AS all_members,\n           (SELECT COUNT(DISTINCT member_id) FROM logins\n            WHERE logged_in_at >= '2026-03-01'\n              AND logged_in_at < '2026-04-01') AS active_members,\n           (SELECT COUNT(DISTINCT s.member_id)\n            FROM charges AS c\n            JOIN subscriptions AS s ON s.subscription_id = c.subscription_id\n            WHERE c.status = 'paid'\n              AND c.charged_at >= '2026-03-01'\n              AND c.charged_at < '2026-04-01') AS paying_members\n)\nSELECT net,\n       ROUND(net / all_members, 2) AS per_member,\n       ROUND(net / active_members, 2) AS per_active_member,\n       ROUND(net / paying_members, 2) AS per_paying_member\nFROM march_cash, users;"
+ },
+ "SBP-B03-C04-Q030-S": {
+  "columns": [
+   "viewed",
+   "trial_after_view",
+   "subscribed_after_view",
+   "view_to_subscribe"
+  ],
+  "rows": [
+   [
+    "12",
+    "6",
+    "7",
+    "0.583"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH firsts AS (\n    SELECT member_id,\n           MIN(occurred_at) FILTER (WHERE event_name = 'view_pricing') AS viewed,\n           MIN(occurred_at) FILTER (WHERE event_name = 'start_trial') AS trialed,\n           MIN(occurred_at) FILTER (WHERE event_name = 'subscribe') AS subscribed\n    FROM app_events\n    GROUP BY member_id\n)\nSELECT COUNT(viewed) AS viewed,\n       COUNT(*) FILTER (WHERE trialed > viewed) AS trial_after_view,\n       COUNT(*) FILTER (WHERE subscribed > viewed) AS subscribed_after_view,\n       ROUND(COUNT(*) FILTER (WHERE subscribed > viewed)::numeric\n             / NULLIF(COUNT(viewed), 0), 3) AS view_to_subscribe\nFROM firsts;"
+ },
+ "SBP-B03-C05-Q002-S": {
+  "columns": [
+   "staff_id",
+   "full_name",
+   "salary"
+  ],
+  "rows": [
+   [
+    "101",
+    "Rosa Mendez",
+    "210000.00"
+   ],
+   [
+    "102",
+    "Victor Hale",
+    "180000.00"
+   ],
+   [
+    "103",
+    "Grace Kim",
+    "165000.00"
+   ],
+   [
+    "110",
+    "Diego Santos",
+    "158000.00"
+   ],
+   [
+    "104",
+    "Omar Saleh",
+    "150000.00"
+   ],
+   [
+    "108",
+    "Arjun Mehta",
+    "150000.00"
+   ],
+   [
+    "105",
+    "Lina Novak",
+    "140000.00"
+   ],
+   [
+    "106",
+    "Ben Carter",
+    "140000.00"
+   ],
+   [
+    "112",
+    "Marcus Wright",
+    "132000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT staff_id, full_name, salary\nFROM staff\nWHERE left_on IS NULL\n  AND salary > (SELECT AVG(salary)\n                FROM staff\n                WHERE left_on IS NULL)\nORDER BY salary DESC, staff_id;"
+ },
+ "SBP-B03-C05-Q003-S": {
+  "columns": [
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "301",
+    "Ava Chen"
+   ],
+   [
+    "302",
+    "Ben Ortiz"
+   ],
+   [
+    "303",
+    "Chidi Okafor"
+   ],
+   [
+    "304",
+    "Dana Weiss"
+   ],
+   [
+    "306",
+    "Femi Adeyemi"
+   ],
+   [
+    "307",
+    "Gus Lindqvist"
+   ],
+   [
+    "308",
+    "Hana Ito"
+   ],
+   [
+    "310",
+    "Jade Moreau"
+   ],
+   [
+    "311",
+    "Kofi Mensah"
+   ],
+   [
+    "312",
+    "Lea Fontaine"
+   ],
+   [
+    "314",
+    "Nora Haddad"
+   ],
+   [
+    "315",
+    "Oscar Grant"
+   ],
+   [
+    "316",
+    "Pia Larsen"
+   ],
+   [
+    "318",
+    "Quinn Ross"
+   ],
+   [
+    "319",
+    "Rhea Kapoor"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id, m.display_name\nFROM members AS m\nWHERE EXISTS (SELECT 1 FROM workouts AS w WHERE w.member_id = m.member_id)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C05-Q004-S": {
+  "error": {
+   "sqlstate": "21000",
+   "message": "more than one row returned by a subquery used as an expression"
+  },
+  "pre": [],
+  "sql": "SELECT full_name\nFROM staff\nWHERE salary = (SELECT salary FROM staff WHERE team_id = 1 AND title LIKE '%Engineer');"
+ },
+ "SBP-B03-C05-Q005-S": {
+  "columns": [
+   "signups",
+   "subscribed"
+  ],
+  "rows": [
+   [
+    "11",
+    "5"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH march_signups AS (\n    SELECT member_id\n    FROM members\n    WHERE signed_up_at >= '2026-03-01'\n      AND signed_up_at < '2026-04-01'\n)\nSELECT COUNT(*) AS signups,\n       COUNT(*) FILTER (WHERE EXISTS (SELECT 1\n                                      FROM subscriptions AS s\n                                      WHERE s.member_id = ms.member_id)) AS subscribed\nFROM march_signups AS ms;"
+ },
+ "SBP-B03-C05-Q007-S": {
+  "columns": [
+   "rows_returned"
+  ],
+  "rows": [
+   [
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS rows_returned\nFROM members\nWHERE member_id NOT IN (SELECT referred_by FROM members);"
+ },
+ "SBP-B03-C05-Q008-S": {
+  "columns": [
+   "never_referred"
+  ],
+  "rows": [
+   [
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS never_referred\nFROM members AS m\nWHERE NOT EXISTS (SELECT 1\n                  FROM members AS r\n                  WHERE r.referred_by = m.member_id);"
+ },
+ "SBP-B03-C05-Q008-T": {
+  "columns": [
+   "never_referred"
+  ],
+  "rows": [
+   [
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS never_referred\nFROM members\nWHERE member_id NOT IN (SELECT referred_by\n                        FROM members\n                        WHERE referred_by IS NOT NULL);"
+ },
+ "SBP-B03-C05-Q009-S": {
+  "columns": [
+   "member_id",
+   "last_login"
+  ],
+  "rows": [
+   [
+    "301",
+    "2026-03-13 07:10:00+00"
+   ],
+   [
+    "302",
+    "2026-03-08 13:15:00+00"
+   ],
+   [
+    "303",
+    "2026-03-09 18:05:00+00"
+   ],
+   [
+    "304",
+    "2026-03-04 17:30:00+00"
+   ],
+   [
+    "305",
+    null
+   ],
+   [
+    "306",
+    "2026-03-14 06:30:00+00"
+   ],
+   [
+    "307",
+    "2026-03-08 10:30:00+00"
+   ],
+   [
+    "308",
+    "2026-03-06 23:30:00+00"
+   ],
+   [
+    "309",
+    "2026-03-10 14:00:00+00"
+   ],
+   [
+    "310",
+    "2026-03-13 09:00:00+00"
+   ],
+   [
+    "311",
+    "2026-03-14 20:00:00+00"
+   ],
+   [
+    "312",
+    "2026-03-03 08:00:00+00"
+   ],
+   [
+    "313",
+    null
+   ],
+   [
+    "314",
+    "2026-03-03 08:10:00+00"
+   ],
+   [
+    "315",
+    "2026-03-02 11:30:00+00"
+   ],
+   [
+    "316",
+    "2026-03-10 19:20:00+00"
+   ],
+   [
+    "317",
+    "2026-03-08 13:05:00+00"
+   ],
+   [
+    "318",
+    "2026-03-11 09:30:00+00"
+   ],
+   [
+    "319",
+    "2026-03-14 06:05:00+00"
+   ],
+   [
+    "320",
+    null
+   ],
+   [
+    "321",
+    null
+   ],
+   [
+    "322",
+    null
+   ],
+   [
+    "323",
+    null
+   ],
+   [
+    "324",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id,\n       (SELECT MAX(l.logged_in_at)\n        FROM logins AS l\n        WHERE l.member_id = m.member_id) AS last_login\nFROM members AS m\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C05-Q010-S": {
+  "columns": [
+   "full_name",
+   "team_id",
+   "salary"
+  ],
+  "rows": [
+   [
+    "Victor Hale",
+    "1",
+    "180000.00"
+   ],
+   [
+    "Ben Carter",
+    "1",
+    "140000.00"
+   ],
+   [
+    "Lina Novak",
+    "1",
+    "140000.00"
+   ],
+   [
+    "Diego Santos",
+    "2",
+    "158000.00"
+   ],
+   [
+    "Arjun Mehta",
+    "2",
+    "150000.00"
+   ],
+   [
+    "Grace Kim",
+    "3",
+    "165000.00"
+   ],
+   [
+    "Marcus Wright",
+    "3",
+    "132000.00"
+   ],
+   [
+    "Omar Saleh",
+    "4",
+    "150000.00"
+   ],
+   [
+    "Kai Tanaka",
+    "5",
+    "95000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.full_name, s.team_id, s.salary\nFROM staff AS s\nWHERE s.left_on IS NULL\n  AND s.salary > (SELECT AVG(t.salary)\n                  FROM staff AS t\n                  WHERE t.team_id = s.team_id\n                    AND t.left_on IS NULL)\nORDER BY s.team_id, s.salary DESC;"
+ },
+ "SBP-B03-C05-Q011-S": {
+  "columns": [
+   "second_highest"
+  ],
+  "rows": [
+   [
+    "180000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT MAX(salary) AS second_highest\nFROM staff\nWHERE salary < (SELECT MAX(salary) FROM staff);"
+ },
+ "SBP-B03-C05-Q012-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "301"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id FROM challenge_entries WHERE challenge_id = 41\nINTERSECT\nSELECT member_id FROM challenge_entries WHERE challenge_id = 42\nORDER BY member_id;"
+ },
+ "SBP-B03-C05-Q013-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "304"
+   ],
+   [
+    "306"
+   ],
+   [
+    "308"
+   ],
+   [
+    "310"
+   ],
+   [
+    "319"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id\nFROM members AS m\nWHERE EXISTS (SELECT 1 FROM challenge_entries AS e\n              WHERE e.member_id = m.member_id)\n  AND NOT EXISTS (SELECT 1 FROM challenge_entries AS e\n                  WHERE e.member_id = m.member_id\n                    AND e.finished IS NOT TRUE)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C05-Q013-X": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "304"
+   ],
+   [
+    "306"
+   ],
+   [
+    "308"
+   ],
+   [
+    "310"
+   ],
+   [
+    "311"
+   ],
+   [
+    "319"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id\nFROM members AS m\nWHERE EXISTS (SELECT 1 FROM challenge_entries AS e\n              WHERE e.member_id = m.member_id)\n  AND NOT EXISTS (SELECT 1 FROM challenge_entries AS e\n                  WHERE e.member_id = m.member_id\n                    AND NOT e.finished)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C05-Q015-S": {
+  "columns": [
+   "member_id"
+  ],
+  "rows": [
+   [
+    "315"
+   ],
+   [
+    "318"
+   ],
+   [
+    "321"
+   ],
+   [
+    "322"
+   ],
+   [
+    "323"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id FROM app_events WHERE event_name = 'view_pricing'\nEXCEPT\nSELECT member_id FROM app_events WHERE event_name = 'subscribe'\nORDER BY member_id;"
+ },
+ "SBP-B03-C05-Q016-S": {
+  "columns": [
+   "activity"
+  ],
+  "rows": [
+   [
+    "run"
+   ],
+   [
+    "run"
+   ],
+   [
+    "strength"
+   ],
+   [
+    "yoga"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT activity FROM workouts WHERE member_id = 301\nEXCEPT ALL\nSELECT activity FROM workouts WHERE member_id = 302\nORDER BY activity;"
+ },
+ "SBP-B03-C05-Q017-S": {
+  "columns": [
+   "member_id",
+   "week_starting",
+   "minutes"
+  ],
+  "rows": [
+   [
+    "301",
+    "2026-03-02",
+    "240"
+   ],
+   [
+    "302",
+    "2026-03-02",
+    "85"
+   ],
+   [
+    "303",
+    "2026-03-02",
+    "50"
+   ],
+   [
+    "303",
+    "2026-03-09",
+    "50"
+   ],
+   [
+    "304",
+    "2026-03-02",
+    "120"
+   ],
+   [
+    "306",
+    "2026-03-02",
+    "120"
+   ],
+   [
+    "307",
+    "2026-03-02",
+    "120"
+   ],
+   [
+    "308",
+    "2026-03-02",
+    "130"
+   ],
+   [
+    "310",
+    "2026-03-02",
+    "74"
+   ],
+   [
+    "311",
+    "2026-03-09",
+    "165"
+   ],
+   [
+    "312",
+    "2026-03-02",
+    "60"
+   ],
+   [
+    "314",
+    "2026-02-23",
+    "30"
+   ],
+   [
+    "314",
+    "2026-03-02",
+    "30"
+   ],
+   [
+    "315",
+    "2026-03-02",
+    "20"
+   ],
+   [
+    "316",
+    "2026-03-02",
+    "100"
+   ],
+   [
+    "318",
+    "2026-03-09",
+    "30"
+   ],
+   [
+    "319",
+    "2026-03-09",
+    "80"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH weekly AS (\n    SELECT member_id,\n           date_trunc('week', started_at)::date AS week_starting,\n           SUM(minutes) AS minutes\n    FROM workouts\n    GROUP BY member_id, date_trunc('week', started_at)\n),\nbest AS (\n    SELECT member_id, MAX(minutes) AS best_minutes\n    FROM weekly\n    GROUP BY member_id\n)\nSELECT w.member_id, w.week_starting, w.minutes\nFROM weekly AS w\nJOIN best AS b ON b.member_id = w.member_id\n              AND b.best_minutes = w.minutes\nORDER BY w.member_id, w.week_starting;"
+ },
+ "SBP-B03-C05-Q018-S": {
+  "columns": [
+   "member_id",
+   "activity",
+   "n"
+  ],
+  "rows": [
+   [
+    "301",
+    "run",
+    "3"
+   ],
+   [
+    "311",
+    "strength",
+    "3"
+   ],
+   [
+    "319",
+    "run",
+    "1"
+   ],
+   [
+    "319",
+    "yoga",
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT c.member_id, c.activity, c.n\nFROM (SELECT member_id, activity, COUNT(*) AS n\n      FROM workouts\n      GROUP BY member_id, activity) AS c\nWHERE c.n = (SELECT MAX(n)\n             FROM (SELECT COUNT(*) AS n\n                   FROM workouts AS w\n                   WHERE w.member_id = c.member_id\n                   GROUP BY w.activity) AS per_activity)\n  AND c.member_id IN (301, 311, 319)\nORDER BY c.member_id, c.activity;"
+ },
+ "SBP-B03-C05-Q019-S": {
+  "columns": [
+   "staff_id",
+   "depth",
+   "chain"
+  ],
+  "rows": [
+   [
+    "101",
+    "0",
+    "Rosa Mendez"
+   ],
+   [
+    "103",
+    "1",
+    "Rosa Mendez > Grace Kim"
+   ],
+   [
+    "111",
+    "2",
+    "Rosa Mendez > Grace Kim > Hannah Lee"
+   ],
+   [
+    "112",
+    "2",
+    "Rosa Mendez > Grace Kim > Marcus Wright"
+   ],
+   [
+    "119",
+    "3",
+    "Rosa Mendez > Grace Kim > Marcus Wright > Iris Wu"
+   ],
+   [
+    "113",
+    "2",
+    "Rosa Mendez > Grace Kim > Priya Shah"
+   ],
+   [
+    "116",
+    "1",
+    "Rosa Mendez > Kai Tanaka"
+   ],
+   [
+    "118",
+    "2",
+    "Rosa Mendez > Kai Tanaka > Liam O'Neil"
+   ],
+   [
+    "117",
+    "2",
+    "Rosa Mendez > Kai Tanaka > Zoe Adams"
+   ],
+   [
+    "104",
+    "1",
+    "Rosa Mendez > Omar Saleh"
+   ],
+   [
+    "115",
+    "2",
+    "Rosa Mendez > Omar Saleh > Ella Brooks"
+   ],
+   [
+    "114",
+    "2",
+    "Rosa Mendez > Omar Saleh > Noah Keller"
+   ],
+   [
+    "102",
+    "1",
+    "Rosa Mendez > Victor Hale"
+   ],
+   [
+    "108",
+    "2",
+    "Rosa Mendez > Victor Hale > Arjun Mehta"
+   ],
+   [
+    "109",
+    "3",
+    "Rosa Mendez > Victor Hale > Arjun Mehta > Chloe Dubois"
+   ],
+   [
+    "110",
+    "3",
+    "Rosa Mendez > Victor Hale > Arjun Mehta > Diego Santos"
+   ],
+   [
+    "106",
+    "2",
+    "Rosa Mendez > Victor Hale > Ben Carter"
+   ],
+   [
+    "105",
+    "2",
+    "Rosa Mendez > Victor Hale > Lina Novak"
+   ],
+   [
+    "120",
+    "3",
+    "Rosa Mendez > Victor Hale > Lina Novak > Felix Braun"
+   ],
+   [
+    "107",
+    "2",
+    "Rosa Mendez > Victor Hale > Sofia Russo"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH RECURSIVE chart AS (\n    SELECT staff_id, full_name, 0 AS depth, full_name AS chain\n    FROM staff\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT s.staff_id, s.full_name, c.depth + 1,\n           c.chain || ' > ' || s.full_name\n    FROM staff AS s\n    JOIN chart AS c ON s.manager_id = c.staff_id\n)\nSELECT staff_id, depth, chain\nFROM chart\nORDER BY chain;"
+ },
+ "SBP-B03-C05-Q020-S": {
+  "columns": [
+   "hops",
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "0",
+    "312",
+    "Lea Fontaine"
+   ],
+   [
+    "1",
+    "310",
+    "Jade Moreau"
+   ],
+   [
+    "2",
+    "304",
+    "Dana Weiss"
+   ],
+   [
+    "3",
+    "301",
+    "Ava Chen"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH RECURSIVE chain AS (\n    SELECT member_id, display_name, referred_by, 0 AS hops\n    FROM members\n    WHERE member_id = 312\n    UNION ALL\n    SELECT m.member_id, m.display_name, m.referred_by, c.hops + 1\n    FROM members AS m\n    JOIN chain AS c ON m.member_id = c.referred_by\n)\nSELECT hops, member_id, display_name\nFROM chain\nORDER BY hops;"
+ },
+ "SBP-B03-C05-Q021-S": {
+  "columns": [
+   "days",
+   "first_day",
+   "last_day"
+  ],
+  "rows": [
+   [
+    "31",
+    "2026-03-01",
+    "2026-03-31"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS days, MIN(d)::date AS first_day, MAX(d)::date AS last_day\nFROM generate_series(DATE '2026-03-01', DATE '2026-03-31', INTERVAL '1 day') AS d;"
+ },
+ "SBP-B03-C05-Q021-T": {
+  "columns": [
+   "days",
+   "first_day",
+   "last_day"
+  ],
+  "rows": [
+   [
+    "31",
+    "2026-03-01",
+    "2026-03-31"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH RECURSIVE cal AS (\n    SELECT DATE '2026-03-01' AS d\n    UNION ALL\n    SELECT d + 1 FROM cal WHERE d < DATE '2026-03-31'\n)\nSELECT COUNT(*) AS days, MIN(d) AS first_day, MAX(d) AS last_day\nFROM cal;"
+ },
+ "SBP-B03-C05-Q022-S": {
+  "columns": [
+   "last_login",
+   "login_count"
+  ],
+  "rows": [
+   [
+    null,
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT MAX(logged_in_at) FROM logins AS l\n        WHERE l.member_id = m.member_id) AS last_login,\n       (SELECT COUNT(*) FROM logins AS l\n        WHERE l.member_id = m.member_id) AS login_count\nFROM members AS m\nWHERE m.member_id = 305;"
+ },
+ "SBP-B03-C05-Q023-S": {
+  "columns": [
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "310",
+    "Jade Moreau"
+   ],
+   [
+    "314",
+    "Nora Haddad"
+   ],
+   [
+    "318",
+    "Quinn Ross"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id, m.display_name\nFROM members AS m\nWHERE EXISTS (SELECT 1 FROM workouts AS w WHERE w.member_id = m.member_id)\n  AND NOT EXISTS (SELECT 1 FROM workouts AS w\n                  WHERE w.member_id = m.member_id\n                    AND w.activity <> 'run')\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C05-Q024-S": {
+  "columns": [
+   "member_id",
+   "subscription_id",
+   "ended_on",
+   "next_start",
+   "gap_days"
+  ],
+  "rows": [
+   [
+    "302",
+    "7002",
+    "2026-02-04",
+    "2026-03-10",
+    "34"
+   ],
+   [
+    "311",
+    "7011",
+    "2026-03-15",
+    "2026-03-10",
+    "-5"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.member_id, s.subscription_id, s.ended_on,\n       n.next_start,\n       n.next_start - s.ended_on AS gap_days\nFROM subscriptions AS s\nJOIN LATERAL (SELECT MIN(s2.started_on) AS next_start\n              FROM subscriptions AS s2\n              WHERE s2.member_id = s.member_id\n                AND s2.started_on > s.started_on) AS n ON TRUE\nWHERE n.next_start IS NOT NULL\nORDER BY s.member_id, s.started_on;"
+ },
+ "SBP-B03-C05-Q025-S": {
+  "error": {
+   "sqlstate": "42P01",
+   "message": "relation \"paid\" does not exist"
+  },
+  "pre": [],
+  "sql": "SELECT SUM(amount) FROM paid;"
+ },
+ "SBP-B03-C05-Q026-S": {
+  "columns": [
+   "rows_left",
+   "members"
+  ],
+  "rows": [
+   [
+    "10",
+    "10"
+   ]
+  ],
+  "pre": [],
+  "sql": "BEGIN;\nDELETE FROM experiment_assignments AS a\nWHERE EXISTS (SELECT 1\n              FROM experiment_assignments AS b\n              WHERE b.member_id = a.member_id\n                AND b.experiment = a.experiment\n                AND (b.assigned_at, b.assignment_id) < (a.assigned_at, a.assignment_id));\nSELECT COUNT(*) AS rows_left,\n       COUNT(DISTINCT member_id) AS members\nFROM experiment_assignments;\nROLLBACK;"
+ },
+ "SBP-B03-C05-Q027-S": {
+  "columns": [
+   "member_id",
+   "logged_in_at"
+  ],
+  "rows": [
+   [
+    "301",
+    "2026-03-13 07:10:00+00"
+   ],
+   [
+    "301",
+    "2026-03-12 07:30:00+00"
+   ],
+   [
+    "302",
+    "2026-03-08 13:15:00+00"
+   ],
+   [
+    "302",
+    "2026-03-07 12:40:00+00"
+   ],
+   [
+    "303",
+    "2026-03-09 18:05:00+00"
+   ],
+   [
+    "303",
+    "2026-03-02 18:00:00+00"
+   ],
+   [
+    "304",
+    "2026-03-04 17:30:00+00"
+   ],
+   [
+    "304",
+    "2026-03-02 00:05:00+00"
+   ],
+   [
+    "306",
+    "2026-03-14 06:30:00+00"
+   ],
+   [
+    "306",
+    "2026-03-05 06:45:00+00"
+   ],
+   [
+    "307",
+    "2026-03-08 10:30:00+00"
+   ],
+   [
+    "307",
+    "2026-03-07 10:00:00+00"
+   ],
+   [
+    "308",
+    "2026-03-06 23:30:00+00"
+   ],
+   [
+    "308",
+    "2026-03-05 23:30:00+00"
+   ],
+   [
+    "309",
+    "2026-03-10 14:00:00+00"
+   ],
+   [
+    "310",
+    "2026-03-13 09:00:00+00"
+   ],
+   [
+    "310",
+    "2026-03-11 09:00:00+00"
+   ],
+   [
+    "311",
+    "2026-03-14 20:00:00+00"
+   ],
+   [
+    "311",
+    "2026-03-13 20:00:00+00"
+   ],
+   [
+    "312",
+    "2026-03-03 08:00:00+00"
+   ],
+   [
+    "312",
+    "2026-03-02 21:00:00+00"
+   ],
+   [
+    "314",
+    "2026-03-03 08:10:00+00"
+   ],
+   [
+    "314",
+    "2026-03-02 08:15:00+00"
+   ],
+   [
+    "315",
+    "2026-03-02 11:30:00+00"
+   ],
+   [
+    "316",
+    "2026-03-10 19:20:00+00"
+   ],
+   [
+    "316",
+    "2026-03-09 19:00:00+00"
+   ],
+   [
+    "317",
+    "2026-03-08 13:05:00+00"
+   ],
+   [
+    "318",
+    "2026-03-11 09:30:00+00"
+   ],
+   [
+    "318",
+    "2026-03-10 09:40:00+00"
+   ],
+   [
+    "319",
+    "2026-03-14 06:05:00+00"
+   ],
+   [
+    "319",
+    "2026-03-13 06:10:00+00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.member_id, recent.logged_in_at\nFROM members AS m\nJOIN LATERAL (SELECT l.logged_in_at\n              FROM logins AS l\n              WHERE l.member_id = m.member_id\n              ORDER BY l.logged_in_at DESC, l.login_id DESC\n              LIMIT 2) AS recent ON TRUE\nORDER BY m.member_id, recent.logged_in_at DESC;"
+ },
+ "SBP-B03-C05-Q028-S": {
+  "columns": [
+   "member_id",
+   "member_net",
+   "referred_by",
+   "referrer_net"
+  ],
+  "rows": [
+   [
+    "302",
+    "132.00",
+    "301",
+    "36.00"
+   ],
+   [
+    "311",
+    "132.00",
+    "303",
+    "120.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH net AS (\n    SELECT s.member_id,\n           SUM(CASE c.status WHEN 'paid' THEN c.amount\n                             WHEN 'refunded' THEN -c.amount\n                             ELSE 0 END) AS amount\n    FROM subscriptions AS s\n    JOIN charges AS c ON c.subscription_id = s.subscription_id\n    GROUP BY s.member_id\n)\nSELECT m.member_id,\n       COALESCE(mine.amount, 0) AS member_net,\n       m.referred_by,\n       COALESCE(theirs.amount, 0) AS referrer_net\nFROM members AS m\nLEFT JOIN net AS mine ON mine.member_id = m.member_id\nLEFT JOIN net AS theirs ON theirs.member_id = m.referred_by\nWHERE m.referred_by IS NOT NULL\n  AND COALESCE(mine.amount, 0) > COALESCE(theirs.amount, 0)\nORDER BY m.member_id;"
+ },
+ "SBP-B03-C05-Q029-S": {
+  "columns": [
+   "manager",
+   "people_below",
+   "salary_below"
+  ],
+  "rows": [
+   [
+    "Rosa Mendez",
+    "18",
+    "2075000.00"
+   ],
+   [
+    "Victor Hale",
+    "7",
+    "941000.00"
+   ],
+   [
+    "Grace Kim",
+    "4",
+    "328000.00"
+   ],
+   [
+    "Arjun Mehta",
+    "2",
+    "276000.00"
+   ],
+   [
+    "Kai Tanaka",
+    "2",
+    "124000.00"
+   ],
+   [
+    "Lina Novak",
+    "1",
+    "110000.00"
+   ],
+   [
+    "Omar Saleh",
+    "1",
+    "92000.00"
+   ],
+   [
+    "Marcus Wright",
+    "1",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH RECURSIVE below AS (\n    SELECT manager_id AS root_id, staff_id\n    FROM staff\n    WHERE manager_id IS NOT NULL\n    UNION ALL\n    SELECT b.root_id, s.staff_id\n    FROM staff AS s\n    JOIN below AS b ON s.manager_id = b.staff_id\n)\nSELECT r.full_name AS manager,\n       COUNT(*) AS people_below,\n       SUM(s.salary) AS salary_below\nFROM below AS b\nJOIN staff AS r ON r.staff_id = b.root_id\nJOIN staff AS s ON s.staff_id = b.staff_id\nWHERE s.left_on IS NULL\nGROUP BY r.staff_id, r.full_name\nORDER BY salary_below DESC NULLS LAST, r.staff_id;"
+ },
+ "SBP-B03-C05-Q030-S": {
+  "columns": [
+   "members_with_paid_charge"
+  ],
+  "rows": [
+   [
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS members_with_paid_charge\nFROM members AS m\nWHERE EXISTS (SELECT 1\n              FROM subscriptions AS s\n              JOIN charges AS c ON c.subscription_id = s.subscription_id\n              WHERE s.member_id = m.member_id\n                AND c.status = 'paid');"
+ },
+ "SBP-B03-C06-Q001-S": {
+  "columns": [
+   "staff_id",
+   "full_name",
+   "team_id",
+   "salary",
+   "team_headcount",
+   "team_avg"
+  ],
+  "rows": [
+   [
+    "102",
+    "Victor Hale",
+    "1",
+    "180000.00",
+    "5",
+    "139000"
+   ],
+   [
+    "105",
+    "Lina Novak",
+    "1",
+    "140000.00",
+    "5",
+    "139000"
+   ],
+   [
+    "106",
+    "Ben Carter",
+    "1",
+    "140000.00",
+    "5",
+    "139000"
+   ],
+   [
+    "107",
+    "Sofia Russo",
+    "1",
+    "125000.00",
+    "5",
+    "139000"
+   ],
+   [
+    "120",
+    "Felix Braun",
+    "1",
+    "110000.00",
+    "5",
+    "139000"
+   ],
+   [
+    "110",
+    "Diego Santos",
+    "2",
+    "158000.00",
+    "3",
+    "142000"
+   ],
+   [
+    "108",
+    "Arjun Mehta",
+    "2",
+    "150000.00",
+    "3",
+    "142000"
+   ],
+   [
+    "109",
+    "Chloe Dubois",
+    "2",
+    "118000.00",
+    "3",
+    "142000"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT staff_id, full_name, team_id, salary,\n       COUNT(*) OVER (PARTITION BY team_id) AS team_headcount,\n       ROUND(AVG(salary) OVER (PARTITION BY team_id), 0) AS team_avg\nFROM staff\nWHERE left_on IS NULL\n  AND team_id IN (1, 2)\nORDER BY team_id, salary DESC, staff_id;"
+ },
+ "SBP-B03-C06-Q002-S": {
+  "columns": [
+   "staff_id",
+   "full_name",
+   "salary",
+   "row_number",
+   "rank",
+   "dense_rank"
+  ],
+  "rows": [
+   [
+    "102",
+    "Victor Hale",
+    "180000.00",
+    "1",
+    "1",
+    "1"
+   ],
+   [
+    "105",
+    "Lina Novak",
+    "140000.00",
+    "2",
+    "2",
+    "2"
+   ],
+   [
+    "106",
+    "Ben Carter",
+    "140000.00",
+    "3",
+    "2",
+    "2"
+   ],
+   [
+    "107",
+    "Sofia Russo",
+    "125000.00",
+    "4",
+    "4",
+    "3"
+   ],
+   [
+    "120",
+    "Felix Braun",
+    "110000.00",
+    "5",
+    "5",
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT staff_id, full_name, salary,\n       ROW_NUMBER() OVER (ORDER BY salary DESC, staff_id) AS row_number,\n       RANK()       OVER (ORDER BY salary DESC) AS rank,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rank\nFROM staff\nWHERE team_id = 1 AND left_on IS NULL\nORDER BY salary DESC, staff_id;"
+ },
+ "SBP-B03-C06-Q003-S": {
+  "columns": [
+   "month",
+   "net_cash",
+   "running_net_cash"
+  ],
+  "rows": [
+   [
+    "2026-01-01",
+    "165.00",
+    "165.00"
+   ],
+   [
+    "2026-02-01",
+    "210.00",
+    "375.00"
+   ],
+   [
+    "2026-03-01",
+    "453.00",
+    "828.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH monthly AS (\n  SELECT date_trunc('month', charged_at)::date AS month,\n         SUM(CASE status WHEN 'paid' THEN amount\n                         WHEN 'refunded' THEN -amount\n                         ELSE 0 END) AS net_cash\n  FROM charges\n  GROUP BY 1\n)\nSELECT month, net_cash,\n       SUM(net_cash) OVER (ORDER BY month) AS running_net_cash\nFROM monthly\nORDER BY month;"
+ },
+ "SBP-B03-C06-Q004-S": {
+  "columns": [
+   "team_id",
+   "full_name",
+   "salary",
+   "pct_of_team"
+  ],
+  "rows": [
+   [
+    "1",
+    "Victor Hale",
+    "180000.00",
+    "25.9"
+   ],
+   [
+    "1",
+    "Lina Novak",
+    "140000.00",
+    "20.1"
+   ],
+   [
+    "1",
+    "Ben Carter",
+    "140000.00",
+    "20.1"
+   ],
+   [
+    "1",
+    "Sofia Russo",
+    "125000.00",
+    "18.0"
+   ],
+   [
+    "1",
+    "Felix Braun",
+    "110000.00",
+    "15.8"
+   ],
+   [
+    "2",
+    "Diego Santos",
+    "158000.00",
+    "37.1"
+   ],
+   [
+    "2",
+    "Arjun Mehta",
+    "150000.00",
+    "35.2"
+   ],
+   [
+    "2",
+    "Chloe Dubois",
+    "118000.00",
+    "27.7"
+   ],
+   [
+    "3",
+    "Grace Kim",
+    "165000.00",
+    "33.5"
+   ],
+   [
+    "3",
+    "Marcus Wright",
+    "132000.00",
+    "26.8"
+   ],
+   [
+    "3",
+    "Hannah Lee",
+    "98000.00",
+    "19.9"
+   ],
+   [
+    "3",
+    "Priya Shah",
+    "98000.00",
+    "19.9"
+   ],
+   [
+    "3",
+    "Iris Wu",
+    null,
+    null
+   ],
+   [
+    "4",
+    "Omar Saleh",
+    "150000.00",
+    "62.0"
+   ],
+   [
+    "4",
+    "Noah Keller",
+    "92000.00",
+    "38.0"
+   ],
+   [
+    "5",
+    "Kai Tanaka",
+    "95000.00",
+    "43.4"
+   ],
+   [
+    "5",
+    "Zoe Adams",
+    "62000.00",
+    "28.3"
+   ],
+   [
+    "5",
+    "Liam O'Neil",
+    "62000.00",
+    "28.3"
+   ],
+   [
+    null,
+    "Rosa Mendez",
+    "210000.00",
+    "100.0"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT team_id, full_name, salary,\n       ROUND(100 * salary / SUM(salary) OVER (PARTITION BY team_id), 1) AS pct_of_team\nFROM staff\nWHERE left_on IS NULL\nORDER BY team_id, salary DESC NULLS LAST, staff_id;"
+ },
+ "SBP-B03-C06-Q005-S": {
+  "columns": [
+   "team_name",
+   "full_name",
+   "salary"
+  ],
+  "rows": [
+   [
+    "Data",
+    "Marcus Wright",
+    "132000.00"
+   ],
+   [
+    "Growth",
+    "Noah Keller",
+    "92000.00"
+   ],
+   [
+    "Mobile",
+    "Arjun Mehta",
+    "150000.00"
+   ],
+   [
+    "Platform",
+    "Ben Carter",
+    "140000.00"
+   ],
+   [
+    "Platform",
+    "Lina Novak",
+    "140000.00"
+   ],
+   [
+    "Support",
+    "Liam O'Neil",
+    "62000.00"
+   ],
+   [
+    "Support",
+    "Zoe Adams",
+    "62000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH ranked AS (\n  SELECT t.team_name, s.full_name, s.salary,\n         DENSE_RANK() OVER (PARTITION BY s.team_id ORDER BY s.salary DESC) AS salary_rank\n  FROM staff AS s\n  JOIN teams AS t ON t.team_id = s.team_id\n  WHERE s.left_on IS NULL\n    AND s.salary IS NOT NULL\n)\nSELECT team_name, full_name, salary\nFROM ranked\nWHERE salary_rank = 2\nORDER BY team_name, full_name;"
+ },
+ "SBP-B03-C06-Q005-X": {
+  "columns": [
+   "full_name",
+   "salary",
+   "salary_rank"
+  ],
+  "rows": [
+   [
+    "Iris Wu",
+    null,
+    "1"
+   ],
+   [
+    "Grace Kim",
+    "165000.00",
+    "2"
+   ],
+   [
+    "Marcus Wright",
+    "132000.00",
+    "3"
+   ],
+   [
+    "Hannah Lee",
+    "98000.00",
+    "4"
+   ],
+   [
+    "Priya Shah",
+    "98000.00",
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT full_name, salary,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank\nFROM staff\nWHERE team_id = 3 AND left_on IS NULL\nORDER BY salary_rank, full_name;"
+ },
+ "SBP-B03-C06-Q006-S": {
+  "columns": [
+   "activity",
+   "member_id",
+   "workout_id",
+   "minutes",
+   "place"
+  ],
+  "rows": [
+   [
+    "ride",
+    "307",
+    "9029",
+    "120",
+    "1"
+   ],
+   [
+    "ride",
+    "301",
+    "9031",
+    "90",
+    "2"
+   ],
+   [
+    "run",
+    "306",
+    "9020",
+    "50",
+    "1"
+   ],
+   [
+    "run",
+    "301",
+    "9013",
+    "45",
+    "2"
+   ],
+   [
+    "run",
+    "301",
+    "9025",
+    "45",
+    "2"
+   ],
+   [
+    "strength",
+    "311",
+    "9042",
+    "50",
+    "1"
+   ],
+   [
+    "strength",
+    "311",
+    "9026",
+    "45",
+    "2"
+   ],
+   [
+    "strength",
+    "311",
+    "9033",
+    "45",
+    "2"
+   ],
+   [
+    "swim",
+    "316",
+    "9032",
+    "55",
+    "1"
+   ],
+   [
+    "swim",
+    "303",
+    "9011",
+    "50",
+    "2"
+   ],
+   [
+    "swim",
+    "303",
+    "9035",
+    "50",
+    "2"
+   ],
+   [
+    "yoga",
+    "312",
+    "9008",
+    "60",
+    "1"
+   ],
+   [
+    "yoga",
+    "301",
+    "9017",
+    "60",
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH ranked AS (\n  SELECT activity, member_id, workout_id, minutes,\n         RANK() OVER (PARTITION BY activity ORDER BY minutes DESC) AS place\n  FROM workouts\n)\nSELECT activity, member_id, workout_id, minutes, place\nFROM ranked\nWHERE place <= 2\nORDER BY activity, place, workout_id;"
+ },
+ "SBP-B03-C06-Q006-T": {
+  "columns": [
+   "row_number_rows",
+   "rank_rows",
+   "dense_rank_rows"
+  ],
+  "rows": [
+   [
+    "10",
+    "13",
+    "16"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH r AS (\n  SELECT ROW_NUMBER() OVER w AS rn, RANK() OVER w AS rk, DENSE_RANK() OVER w AS dr\n  FROM workouts\n  WINDOW w AS (PARTITION BY activity ORDER BY minutes DESC)\n)\nSELECT COUNT(*) FILTER (WHERE rn <= 2) AS row_number_rows,\n       COUNT(*) FILTER (WHERE rk <= 2) AS rank_rows,\n       COUNT(*) FILTER (WHERE dr <= 2) AS dense_rank_rows\nFROM r;"
+ },
+ "SBP-B03-C06-Q007-S": {
+  "columns": [
+   "team_id",
+   "full_name",
+   "salary"
+  ],
+  "rows": [
+   [
+    "1",
+    "Felix Braun",
+    "110000.00"
+   ],
+   [
+    "2",
+    "Chloe Dubois",
+    "118000.00"
+   ],
+   [
+    "3",
+    "Hannah Lee",
+    "98000.00"
+   ],
+   [
+    "3",
+    "Priya Shah",
+    "98000.00"
+   ],
+   [
+    "4",
+    "Noah Keller",
+    "92000.00"
+   ],
+   [
+    "5",
+    "Liam O'Neil",
+    "62000.00"
+   ],
+   [
+    "5",
+    "Zoe Adams",
+    "62000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH ranked AS (\n  SELECT team_id, full_name, salary,\n         RANK() OVER (PARTITION BY team_id ORDER BY salary) AS pay_rank\n  FROM staff\n  WHERE left_on IS NULL\n    AND team_id IS NOT NULL\n    AND salary IS NOT NULL\n)\nSELECT team_id, full_name, salary\nFROM ranked\nWHERE pay_rank = 1\nORDER BY team_id, full_name;"
+ },
+ "SBP-B03-C06-Q008-E": {
+  "error": {
+   "sqlstate": "42P20",
+   "message": "window functions are not allowed in WHERE"
+  },
+  "pre": [],
+  "sql": "SELECT team_id, full_name, salary\nFROM staff\nWHERE left_on IS NULL\n  AND ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY salary DESC) = 1;"
+ },
+ "SBP-B03-C06-Q008-S": {
+  "columns": [
+   "team_id",
+   "full_name",
+   "salary"
+  ],
+  "rows": [
+   [
+    "1",
+    "Victor Hale",
+    "180000.00"
+   ],
+   [
+    "2",
+    "Diego Santos",
+    "158000.00"
+   ],
+   [
+    "3",
+    "Grace Kim",
+    "165000.00"
+   ],
+   [
+    "4",
+    "Omar Saleh",
+    "150000.00"
+   ],
+   [
+    "5",
+    "Kai Tanaka",
+    "95000.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT team_id, full_name, salary\nFROM (SELECT team_id, full_name, salary,\n             ROW_NUMBER() OVER (PARTITION BY team_id\n                                ORDER BY salary DESC NULLS LAST, staff_id) AS rn\n      FROM staff\n      WHERE left_on IS NULL\n        AND team_id IS NOT NULL) AS ranked\nWHERE rn = 1\nORDER BY team_id;"
+ },
+ "SBP-B03-C06-Q009-S": {
+  "columns": [
+   "member_id",
+   "display_name",
+   "email"
+  ],
+  "rows": [
+   [
+    "301",
+    "Ava Chen",
+    "ava.chen@example.com"
+   ],
+   [
+    "302",
+    "Ben Ortiz",
+    "ben.ortiz@example.com"
+   ],
+   [
+    "303",
+    "Chidi Okafor",
+    "chidi@example.com"
+   ],
+   [
+    "304",
+    "Dana Weiss",
+    "dana.weiss@example.com"
+   ],
+   [
+    "305",
+    "Elif Yilmaz",
+    "elif.y@example.com"
+   ],
+   [
+    "306",
+    "Femi Adeyemi",
+    "femi@example.com"
+   ],
+   [
+    "307",
+    "Gus Lindqvist",
+    "gus@example.com"
+   ],
+   [
+    "308",
+    "Hana Ito",
+    "hana.ito@example.com"
+   ],
+   [
+    "309",
+    "Ivan Petrov",
+    "ivan.p@example.com"
+   ],
+   [
+    "310",
+    "Jade Moreau",
+    "jade@example.com"
+   ],
+   [
+    "311",
+    "Kofi Mensah",
+    "kofi@example.com"
+   ],
+   [
+    "312",
+    "Lea Fontaine",
+    "lea.f@example.com"
+   ],
+   [
+    "313",
+    "Mateo Silva",
+    "mateo@example.com"
+   ],
+   [
+    "314",
+    "Nora Haddad",
+    "nora@example.com"
+   ],
+   [
+    "315",
+    "Oscar Grant",
+    "oscar@example.com"
+   ],
+   [
+    "316",
+    "Pia Larsen",
+    "pia@example.com"
+   ],
+   [
+    "318",
+    "Quinn Ross",
+    "quinn.ross@example.com"
+   ],
+   [
+    "319",
+    "Rhea Kapoor",
+    "rhea@example.com"
+   ],
+   [
+    "320",
+    "Sami Nasser",
+    "sami@example.com"
+   ],
+   [
+    "321",
+    "Tess Moreau",
+    "tess@example.com"
+   ],
+   [
+    "322",
+    "Viktor Novak",
+    "viktor@example.com"
+   ],
+   [
+    "323",
+    "Wen Zhou",
+    "wen.zhou@example.com"
+   ],
+   [
+    "324",
+    "Yara Khoury",
+    "yara@example.com"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH ranked AS (\n  SELECT member_id, display_name, email, signed_up_at,\n         ROW_NUMBER() OVER (PARTITION BY LOWER(email)\n                            ORDER BY signed_up_at DESC, member_id DESC) AS rn\n  FROM members\n)\nSELECT member_id, display_name, email\nFROM ranked\nWHERE rn = 1\nORDER BY member_id;"
+ },
+ "SBP-B03-C06-Q009-T": {
+  "columns": [
+   "member_id",
+   "email",
+   "signed_up",
+   "rn"
+  ],
+  "rows": [
+   [
+    "318",
+    "quinn.ross@example.com",
+    "2026-03-09",
+    "1"
+   ],
+   [
+    "317",
+    "Quinn.Ross@Example.com",
+    "2026-03-08",
+    "2"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, email, signed_up_at::date AS signed_up,\n       ROW_NUMBER() OVER (ORDER BY signed_up_at DESC, member_id DESC) AS rn\nFROM members\nWHERE LOWER(email) = 'quinn.ross@example.com'\nORDER BY rn;"
+ },
+ "SBP-B03-C06-Q010-S": {
+  "columns": [
+   "member_id",
+   "activity",
+   "workouts",
+   "last_day"
+  ],
+  "rows": [
+   [
+    "301",
+    "run",
+    "3",
+    "2026-03-06"
+   ],
+   [
+    "302",
+    "ride",
+    "2",
+    "2026-03-05"
+   ],
+   [
+    "303",
+    "swim",
+    "2",
+    "2026-03-09"
+   ],
+   [
+    "304",
+    "yoga",
+    "2",
+    "2026-03-04"
+   ],
+   [
+    "306",
+    "run",
+    "3",
+    "2026-03-05"
+   ],
+   [
+    "307",
+    "ride",
+    "1",
+    "2026-03-07"
+   ],
+   [
+    "308",
+    "yoga",
+    "3",
+    "2026-03-06"
+   ],
+   [
+    "310",
+    "run",
+    "6",
+    "2026-03-11"
+   ],
+   [
+    "311",
+    "strength",
+    "3",
+    "2026-03-12"
+   ],
+   [
+    "312",
+    "yoga",
+    "1",
+    "2026-03-02"
+   ],
+   [
+    "314",
+    "run",
+    "2",
+    "2026-03-02"
+   ],
+   [
+    "315",
+    "strength",
+    "1",
+    "2026-03-02"
+   ],
+   [
+    "316",
+    "swim",
+    "2",
+    "2026-03-08"
+   ],
+   [
+    "318",
+    "run",
+    "1",
+    "2026-03-10"
+   ],
+   [
+    "319",
+    "run",
+    "1",
+    "2026-03-13"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH counts AS (\n  SELECT member_id, activity,\n         COUNT(*) AS workouts,\n         MAX(started_at) AS last_done\n  FROM workouts\n  GROUP BY member_id, activity\n),\nranked AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY member_id\n                            ORDER BY workouts DESC, last_done DESC, activity) AS rn\n  FROM counts\n)\nSELECT member_id, activity, workouts, last_done::date AS last_day\nFROM ranked\nWHERE rn = 1\nORDER BY member_id;"
+ },
+ "SBP-B03-C06-Q011-S": {
+  "columns": [
+   "place",
+   "member_id",
+   "display_name",
+   "minutes",
+   "behind_next"
+  ],
+  "rows": [
+   [
+    "1",
+    "301",
+    "Ava Chen",
+    "310",
+    null
+   ],
+   [
+    "2",
+    "311",
+    "Kofi Mensah",
+    "255",
+    "55"
+   ],
+   [
+    "3",
+    "316",
+    "Pia Larsen",
+    "165",
+    "90"
+   ],
+   [
+    "6",
+    "302",
+    "Ben Ortiz",
+    "145",
+    "3"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH totals AS (\n  SELECT e.member_id, m.display_name,\n         COALESCE(SUM(w.minutes), 0) AS minutes\n  FROM challenge_entries AS e\n  JOIN challenges AS c ON c.challenge_id = e.challenge_id\n  JOIN members AS m ON m.member_id = e.member_id\n  LEFT JOIN workouts AS w\n         ON w.member_id = e.member_id\n        AND w.started_at >= c.starts_on\n        AND w.started_at < c.ends_on + 1\n  WHERE e.challenge_id = 41\n  GROUP BY e.member_id, m.display_name\n),\nranked AS (\n  SELECT *,\n         RANK() OVER (ORDER BY minutes DESC) AS place,\n         LAG(minutes) OVER (ORDER BY minutes DESC, member_id) - minutes AS behind_next\n  FROM totals\n)\nSELECT place, member_id, display_name, minutes, behind_next\nFROM ranked\nWHERE place <= 3 OR member_id = 302\nORDER BY place, member_id;"
+ },
+ "SBP-B03-C06-Q012-S": {
+  "columns": [
+   "workout_id",
+   "day",
+   "minutes",
+   "running_minutes"
+  ],
+  "rows": [
+   [
+    "9007",
+    "2026-03-02",
+    "45",
+    "45"
+   ],
+   [
+    "9016",
+    "2026-03-04",
+    "45",
+    "120"
+   ],
+   [
+    "9018",
+    "2026-03-04",
+    "30",
+    "120"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT workout_id, started_at::date AS day, minutes,\n       SUM(minutes) OVER (ORDER BY started_at::date) AS running_minutes\nFROM workouts\nWHERE member_id = 304\nORDER BY started_at;"
+ },
+ "SBP-B03-C06-Q012-T": {
+  "columns": [
+   "workout_id",
+   "day",
+   "minutes",
+   "running_minutes"
+  ],
+  "rows": [
+   [
+    "9007",
+    "2026-03-02",
+    "45",
+    "45"
+   ],
+   [
+    "9016",
+    "2026-03-04",
+    "45",
+    "90"
+   ],
+   [
+    "9018",
+    "2026-03-04",
+    "30",
+    "120"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT workout_id, started_at::date AS day, minutes,\n       SUM(minutes) OVER (ORDER BY started_at, workout_id\n                          ROWS UNBOUNDED PRECEDING) AS running_minutes\nFROM workouts\nWHERE member_id = 304\nORDER BY started_at, workout_id;"
+ },
+ "SBP-B03-C06-Q013-S": {
+  "columns": [
+   "workout_id",
+   "activity",
+   "latest_activity"
+  ],
+  "rows": [
+   [
+    "9007",
+    "yoga",
+    "yoga"
+   ],
+   [
+    "9016",
+    "yoga",
+    "yoga"
+   ],
+   [
+    "9018",
+    "run",
+    "run"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT workout_id, activity,\n       LAST_VALUE(activity) OVER (ORDER BY started_at) AS latest_activity\nFROM workouts\nWHERE member_id = 304\nORDER BY started_at;"
+ },
+ "SBP-B03-C06-Q013-T": {
+  "columns": [
+   "workout_id",
+   "activity",
+   "latest_wide_frame",
+   "latest_first_value"
+  ],
+  "rows": [
+   [
+    "9007",
+    "yoga",
+    "run",
+    "run"
+   ],
+   [
+    "9016",
+    "yoga",
+    "run",
+    "run"
+   ],
+   [
+    "9018",
+    "run",
+    "run",
+    "run"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT workout_id, activity,\n       LAST_VALUE(activity) OVER (ORDER BY started_at\n                                  ROWS BETWEEN UNBOUNDED PRECEDING\n                                           AND UNBOUNDED FOLLOWING) AS latest_wide_frame,\n       FIRST_VALUE(activity) OVER (ORDER BY started_at DESC) AS latest_first_value\nFROM workouts\nWHERE member_id = 304\nORDER BY started_at;"
+ },
+ "SBP-B03-C06-Q014-S": {
+  "columns": [
+   "day",
+   "minutes",
+   "avg_3_days"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "30",
+    null
+   ],
+   [
+    "2026-03-02",
+    "0",
+    null
+   ],
+   [
+    "2026-03-03",
+    "45",
+    "25.0"
+   ],
+   [
+    "2026-03-04",
+    "60",
+    "35.0"
+   ],
+   [
+    "2026-03-05",
+    "0",
+    "35.0"
+   ],
+   [
+    "2026-03-06",
+    "45",
+    "35.0"
+   ],
+   [
+    "2026-03-07",
+    "0",
+    "15.0"
+   ],
+   [
+    "2026-03-08",
+    "90",
+    "45.0"
+   ],
+   [
+    "2026-03-09",
+    "0",
+    "30.0"
+   ],
+   [
+    "2026-03-10",
+    "40",
+    "43.3"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH days AS (\n  SELECT d::date AS day\n  FROM generate_series(DATE '2026-03-01', DATE '2026-03-10', INTERVAL '1 day') AS d\n),\ndaily AS (\n  SELECT started_at::date AS day, SUM(minutes) AS minutes\n  FROM workouts\n  WHERE member_id = 301\n  GROUP BY 1\n)\nSELECT days.day, COALESCE(daily.minutes, 0) AS minutes,\n       CASE WHEN COUNT(*) OVER w = 3\n            THEN ROUND(AVG(COALESCE(daily.minutes, 0)) OVER w, 1)\n       END AS avg_3_days\nFROM days\nLEFT JOIN daily ON daily.day = days.day\nWINDOW w AS (ORDER BY days.day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)\nORDER BY days.day;"
+ },
+ "SBP-B03-C06-Q014-X": {
+  "columns": [
+   "day",
+   "minutes",
+   "avg_last_3_rows"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "30",
+    "30.0"
+   ],
+   [
+    "2026-03-03",
+    "45",
+    "37.5"
+   ],
+   [
+    "2026-03-04",
+    "60",
+    "45.0"
+   ],
+   [
+    "2026-03-06",
+    "45",
+    "50.0"
+   ],
+   [
+    "2026-03-08",
+    "90",
+    "65.0"
+   ],
+   [
+    "2026-03-10",
+    "40",
+    "58.3"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH daily AS (\n  SELECT started_at::date AS day, SUM(minutes) AS minutes\n  FROM workouts\n  WHERE member_id = 301\n  GROUP BY 1\n)\nSELECT day, minutes,\n       ROUND(AVG(minutes) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1)\n         AS avg_last_3_rows\nFROM daily\nORDER BY day;"
+ },
+ "SBP-B03-C06-Q015-E": {
+  "error": {
+   "sqlstate": "0A000",
+   "message": "DISTINCT is not implemented for window functions"
+  },
+  "pre": [],
+  "sql": "SELECT logged_in_at::date AS day,\n       COUNT(DISTINCT member_id) OVER (ORDER BY logged_in_at::date) AS members_so_far\nFROM logins;"
+ },
+ "SBP-B03-C06-Q015-S": {
+  "columns": [
+   "day",
+   "new_members",
+   "members_so_far"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "6",
+    "6"
+   ],
+   [
+    "2026-03-02",
+    "3",
+    "9"
+   ],
+   [
+    "2026-03-03",
+    "1",
+    "10"
+   ],
+   [
+    "2026-03-04",
+    "0",
+    "10"
+   ],
+   [
+    "2026-03-05",
+    "1",
+    "11"
+   ],
+   [
+    "2026-03-06",
+    "1",
+    "12"
+   ],
+   [
+    "2026-03-07",
+    "1",
+    "13"
+   ],
+   [
+    "2026-03-08",
+    "1",
+    "14"
+   ],
+   [
+    "2026-03-09",
+    "1",
+    "15"
+   ],
+   [
+    "2026-03-10",
+    "1",
+    "16"
+   ],
+   [
+    "2026-03-11",
+    "0",
+    "16"
+   ],
+   [
+    "2026-03-12",
+    "1",
+    "17"
+   ],
+   [
+    "2026-03-13",
+    "0",
+    "17"
+   ],
+   [
+    "2026-03-14",
+    "0",
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH firsts AS (\n  SELECT member_id, MIN(logged_in_at::date) AS first_day\n  FROM logins\n  GROUP BY member_id\n),\ndays AS (\n  SELECT DISTINCT logged_in_at::date AS day\n  FROM logins\n)\nSELECT days.day,\n       COUNT(firsts.member_id) AS new_members,\n       SUM(COUNT(firsts.member_id)) OVER (ORDER BY days.day) AS members_so_far\nFROM days\nLEFT JOIN firsts ON firsts.first_day = days.day\nGROUP BY days.day\nORDER BY days.day;"
+ },
+ "SBP-B03-C06-Q016-S": {
+  "columns": [
+   "quartile",
+   "workouts",
+   "shortest",
+   "longest",
+   "thirty_minute"
+  ],
+  "rows": [
+   [
+    "1",
+    "11",
+    "20",
+    "30",
+    "4"
+   ],
+   [
+    "2",
+    "11",
+    "30",
+    "40",
+    "6"
+   ],
+   [
+    "3",
+    "11",
+    "40",
+    "50",
+    "0"
+   ],
+   [
+    "4",
+    "11",
+    "50",
+    "120",
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH q AS (\n  SELECT minutes, NTILE(4) OVER (ORDER BY minutes) AS quartile\n  FROM workouts\n)\nSELECT quartile, COUNT(*) AS workouts,\n       MIN(minutes) AS shortest, MAX(minutes) AS longest,\n       COUNT(*) FILTER (WHERE minutes = 30) AS thirty_minute\nFROM q\nGROUP BY quartile\nORDER BY quartile;"
+ },
+ "SBP-B03-C06-Q017-S": {
+  "columns": [
+   "day",
+   "revenue",
+   "change"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "24.00",
+    null
+   ],
+   [
+    "2026-03-02",
+    "12.00",
+    "-12.00"
+   ],
+   [
+    "2026-03-03",
+    "0.00",
+    "-12.00"
+   ],
+   [
+    "2026-03-04",
+    "12.00",
+    "12.00"
+   ],
+   [
+    "2026-03-05",
+    "120.00",
+    "108.00"
+   ],
+   [
+    "2026-03-06",
+    "0.00",
+    "-120.00"
+   ],
+   [
+    "2026-03-07",
+    "0.00",
+    "0.00"
+   ],
+   [
+    "2026-03-08",
+    "12.00",
+    "12.00"
+   ],
+   [
+    "2026-03-09",
+    "0.00",
+    "-12.00"
+   ],
+   [
+    "2026-03-10",
+    "240.00",
+    "240.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH days AS (\n  SELECT d::date AS day\n  FROM generate_series(DATE '2026-03-01', DATE '2026-03-10', INTERVAL '1 day') AS d\n),\npaid AS (\n  SELECT charged_at::date AS day, SUM(amount) AS revenue\n  FROM charges\n  WHERE status = 'paid'\n  GROUP BY 1\n),\ndaily AS (\n  SELECT days.day, COALESCE(paid.revenue, 0.00) AS revenue\n  FROM days\n  LEFT JOIN paid ON paid.day = days.day\n)\nSELECT day, revenue,\n       revenue - LAG(revenue) OVER (ORDER BY day) AS change\nFROM daily\nORDER BY day;"
+ },
+ "SBP-B03-C06-Q017-X": {
+  "columns": [
+   "day",
+   "revenue",
+   "change"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "24.00",
+    null
+   ],
+   [
+    "2026-03-02",
+    "12.00",
+    "-12.00"
+   ],
+   [
+    "2026-03-04",
+    "12.00",
+    "0.00"
+   ],
+   [
+    "2026-03-05",
+    "120.00",
+    "108.00"
+   ],
+   [
+    "2026-03-08",
+    "12.00",
+    "-108.00"
+   ],
+   [
+    "2026-03-10",
+    "240.00",
+    "228.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT charged_at::date AS day, SUM(amount) AS revenue,\n       SUM(amount) - LAG(SUM(amount)) OVER (ORDER BY charged_at::date) AS change\nFROM charges\nWHERE status = 'paid'\n  AND charged_at >= '2026-03-01' AND charged_at < '2026-03-11'\nGROUP BY charged_at::date\nORDER BY day;"
+ },
+ "SBP-B03-C06-Q018-S": {
+  "columns": [
+   "member_id",
+   "workouts",
+   "longest_break"
+  ],
+  "rows": [
+   [
+    "303",
+    "2",
+    "7"
+   ],
+   [
+    "302",
+    "3",
+    "4"
+   ],
+   [
+    "316",
+    "3",
+    "3"
+   ],
+   [
+    "301",
+    "6",
+    "2"
+   ],
+   [
+    "304",
+    "3",
+    "2"
+   ],
+   [
+    "306",
+    "4",
+    "2"
+   ],
+   [
+    "310",
+    "6",
+    "2"
+   ],
+   [
+    "311",
+    "5",
+    "2"
+   ],
+   [
+    "308",
+    "4",
+    "1"
+   ],
+   [
+    "314",
+    "2",
+    "1"
+   ],
+   [
+    "319",
+    "2",
+    "1"
+   ],
+   [
+    "307",
+    "1",
+    null
+   ],
+   [
+    "312",
+    "1",
+    null
+   ],
+   [
+    "315",
+    "1",
+    null
+   ],
+   [
+    "318",
+    "1",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH gaps AS (\n  SELECT member_id,\n         started_at::date\n           - LAG(started_at::date) OVER (PARTITION BY member_id ORDER BY started_at)\n           AS days_since_previous\n  FROM workouts\n)\nSELECT member_id, COUNT(*) AS workouts,\n       MAX(days_since_previous) AS longest_break\nFROM gaps\nGROUP BY member_id\nORDER BY longest_break DESC NULLS LAST, member_id;"
+ },
+ "SBP-B03-C06-Q019-S": {
+  "columns": [
+   "month",
+   "net_cash",
+   "growth_pct"
+  ],
+  "rows": [
+   [
+    "2026-01-01",
+    "165.00",
+    null
+   ],
+   [
+    "2026-02-01",
+    "210.00",
+    "27.3"
+   ],
+   [
+    "2026-03-01",
+    "453.00",
+    "115.7"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH monthly AS (\n  SELECT date_trunc('month', charged_at)::date AS month,\n         SUM(CASE status WHEN 'paid' THEN amount\n                         WHEN 'refunded' THEN -amount\n                         ELSE 0 END) AS net_cash\n  FROM charges\n  GROUP BY 1\n)\nSELECT month, net_cash,\n       ROUND(100 * (net_cash - LAG(net_cash) OVER (ORDER BY month))\n             / NULLIF(LAG(net_cash) OVER (ORDER BY month), 0), 1) AS growth_pct\nFROM monthly\nORDER BY month;"
+ },
+ "SBP-B03-C06-Q020-S": {
+  "columns": [
+   "member_id",
+   "workout_id",
+   "day",
+   "minutes"
+  ],
+  "rows": [
+   [
+    "310",
+    "9028",
+    "2026-03-07",
+    "27"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH steps AS (\n  SELECT member_id, workout_id, started_at, minutes,\n         minutes > LAG(minutes) OVER (PARTITION BY member_id ORDER BY started_at) AS improved\n  FROM workouts\n),\nruns AS (\n  SELECT *,\n         improved\n           AND LAG(improved, 1) OVER (PARTITION BY member_id ORDER BY started_at)\n           AND LAG(improved, 2) OVER (PARTITION BY member_id ORDER BY started_at)\n           AS third_in_a_row\n  FROM steps\n)\nSELECT member_id, workout_id, started_at::date AS day, minutes\nFROM runs\nWHERE third_in_a_row\nORDER BY member_id, started_at;"
+ },
+ "SBP-B03-C06-Q021-S": {
+  "columns": [
+   "member_id",
+   "prev_id",
+   "subscription_id",
+   "started_on",
+   "prev_ended_on"
+  ],
+  "rows": [
+   [
+    "311",
+    "7011",
+    "7012",
+    "2026-03-10",
+    "2026-03-15"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH ordered AS (\n  SELECT member_id, subscription_id, started_on, ended_on,\n         LAG(subscription_id) OVER w AS prev_id,\n         LAG(COALESCE(ended_on, 'infinity')) OVER w AS prev_ends\n  FROM subscriptions\n  WINDOW w AS (PARTITION BY member_id ORDER BY started_on, subscription_id)\n)\nSELECT member_id, prev_id, subscription_id, started_on, prev_ends AS prev_ended_on\nFROM ordered\nWHERE started_on < prev_ends\nORDER BY member_id, started_on;"
+ },
+ "SBP-B03-C06-Q022-S": {
+  "columns": [
+   "member_id",
+   "first_day",
+   "last_day",
+   "days"
+  ],
+  "rows": [
+   [
+    "301",
+    "2026-03-01",
+    "2026-03-10",
+    "10"
+   ],
+   [
+    "302",
+    "2026-03-01",
+    "2026-03-03",
+    "3"
+   ],
+   [
+    "302",
+    "2026-03-05",
+    "2026-03-08",
+    "4"
+   ],
+   [
+    "306",
+    "2026-03-01",
+    "2026-03-05",
+    "5"
+   ],
+   [
+    "308",
+    "2026-03-03",
+    "2026-03-06",
+    "4"
+   ],
+   [
+    "311",
+    "2026-03-06",
+    "2026-03-14",
+    "9"
+   ],
+   [
+    "314",
+    "2026-03-01",
+    "2026-03-03",
+    "3"
+   ],
+   [
+    "316",
+    "2026-03-08",
+    "2026-03-10",
+    "3"
+   ],
+   [
+    "318",
+    "2026-03-09",
+    "2026-03-11",
+    "3"
+   ],
+   [
+    "319",
+    "2026-03-12",
+    "2026-03-14",
+    "3"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH days AS (\n  SELECT DISTINCT member_id, logged_in_at::date AS day\n  FROM logins\n),\nkeyed AS (\n  SELECT member_id, day,\n         day - ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day)::int AS streak_key\n  FROM days\n)\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS days\nFROM keyed\nGROUP BY member_id, streak_key\nHAVING COUNT(*) >= 3\nORDER BY member_id, first_day;"
+ },
+ "SBP-B03-C06-Q023-S": {
+  "columns": [
+   "member_id",
+   "longest_streak",
+   "first_day",
+   "last_day"
+  ],
+  "rows": [
+   [
+    "301",
+    "10",
+    "2026-03-01",
+    "2026-03-10"
+   ],
+   [
+    "311",
+    "9",
+    "2026-03-06",
+    "2026-03-14"
+   ],
+   [
+    "306",
+    "5",
+    "2026-03-01",
+    "2026-03-05"
+   ],
+   [
+    "302",
+    "4",
+    "2026-03-05",
+    "2026-03-08"
+   ],
+   [
+    "308",
+    "4",
+    "2026-03-03",
+    "2026-03-06"
+   ],
+   [
+    "314",
+    "3",
+    "2026-03-01",
+    "2026-03-03"
+   ],
+   [
+    "316",
+    "3",
+    "2026-03-08",
+    "2026-03-10"
+   ],
+   [
+    "318",
+    "3",
+    "2026-03-09",
+    "2026-03-11"
+   ],
+   [
+    "319",
+    "3",
+    "2026-03-12",
+    "2026-03-14"
+   ],
+   [
+    "304",
+    "2",
+    "2026-03-01",
+    "2026-03-02"
+   ],
+   [
+    "307",
+    "2",
+    "2026-03-07",
+    "2026-03-08"
+   ],
+   [
+    "312",
+    "2",
+    "2026-03-02",
+    "2026-03-03"
+   ],
+   [
+    "303",
+    "1",
+    "2026-03-09",
+    "2026-03-09"
+   ],
+   [
+    "309",
+    "1",
+    "2026-03-10",
+    "2026-03-10"
+   ],
+   [
+    "310",
+    "1",
+    "2026-03-13",
+    "2026-03-13"
+   ],
+   [
+    "315",
+    "1",
+    "2026-03-02",
+    "2026-03-02"
+   ],
+   [
+    "317",
+    "1",
+    "2026-03-08",
+    "2026-03-08"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH days AS (\n  SELECT DISTINCT member_id, logged_in_at::date AS day\n  FROM logins\n),\nstreaks AS (\n  SELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS days\n  FROM (SELECT member_id, day,\n               day - ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day)::int AS streak_key\n        FROM days) AS keyed\n  GROUP BY member_id, streak_key\n),\nbest AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY days DESC, last_day DESC) AS rn\n  FROM streaks\n)\nSELECT member_id, days AS longest_streak, first_day, last_day\nFROM best\nWHERE rn = 1\nORDER BY longest_streak DESC, member_id;"
+ },
+ "SBP-B03-C06-Q024-S": {
+  "columns": [
+   "member_id",
+   "period",
+   "covered_from",
+   "covered_until",
+   "subscriptions"
+  ],
+  "rows": [
+   [
+    "301",
+    "1",
+    "2026-01-03",
+    null,
+    "1"
+   ],
+   [
+    "302",
+    "1",
+    "2026-01-04",
+    "2026-02-04",
+    "1"
+   ],
+   [
+    "302",
+    "2",
+    "2026-03-10",
+    null,
+    "1"
+   ],
+   [
+    "303",
+    "1",
+    "2026-01-05",
+    null,
+    "1"
+   ],
+   [
+    "304",
+    "1",
+    "2026-01-12",
+    "2026-03-12",
+    "1"
+   ],
+   [
+    "305",
+    "1",
+    "2026-01-20",
+    null,
+    "1"
+   ],
+   [
+    "306",
+    "1",
+    "2026-02-01",
+    null,
+    "1"
+   ],
+   [
+    "307",
+    "1",
+    "2026-02-01",
+    "2026-03-01",
+    "1"
+   ],
+   [
+    "308",
+    "1",
+    "2026-02-02",
+    null,
+    "1"
+   ],
+   [
+    "310",
+    "1",
+    "2026-02-14",
+    null,
+    "1"
+   ],
+   [
+    "311",
+    "1",
+    "2026-02-15",
+    null,
+    "2"
+   ],
+   [
+    "312",
+    "1",
+    "2026-02-20",
+    null,
+    "1"
+   ],
+   [
+    "313",
+    "1",
+    "2026-03-01",
+    null,
+    "1"
+   ],
+   [
+    "314",
+    "1",
+    "2026-03-01",
+    null,
+    "1"
+   ],
+   [
+    "316",
+    "1",
+    "2026-03-05",
+    null,
+    "1"
+   ],
+   [
+    "317",
+    "1",
+    "2026-03-08",
+    "2026-03-09",
+    "1"
+   ],
+   [
+    "319",
+    "1",
+    "2026-03-12",
+    null,
+    "1"
+   ],
+   [
+    "320",
+    "1",
+    "2026-03-15",
+    null,
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH subs AS (\n  SELECT member_id, started_on, COALESCE(ended_on, 'infinity') AS ends\n  FROM subscriptions\n),\nflagged AS (\n  SELECT *,\n         CASE WHEN started_on <= MAX(ends) OVER (PARTITION BY member_id\n                                                ORDER BY started_on, ends\n                                                ROWS BETWEEN UNBOUNDED PRECEDING\n                                                         AND 1 PRECEDING)\n              THEN 0 ELSE 1 END AS new_period\n  FROM subs\n),\nnumbered AS (\n  SELECT *,\n         SUM(new_period) OVER (PARTITION BY member_id\n                               ORDER BY started_on, ends\n                               ROWS UNBOUNDED PRECEDING) AS period\n  FROM flagged\n)\nSELECT member_id, period,\n       MIN(started_on) AS covered_from,\n       NULLIF(MAX(ends), 'infinity') AS covered_until,\n       COUNT(*) AS subscriptions\nFROM numbered\nGROUP BY member_id, period\nORDER BY member_id, period;"
+ },
+ "SBP-B03-C06-Q025-S": {
+  "columns": [
+   "member_id",
+   "session_no",
+   "started",
+   "events",
+   "path"
+  ],
+  "rows": [
+   [
+    "302",
+    "1",
+    "Mar 10 12:00",
+    "2",
+    "view_pricing > subscribe"
+   ],
+   [
+    "311",
+    "1",
+    "Mar 10 09:00",
+    "2",
+    "view_pricing > subscribe"
+   ],
+   [
+    "313",
+    "1",
+    "Mar 01 07:00",
+    "2",
+    "view_pricing > subscribe"
+   ],
+   [
+    "314",
+    "1",
+    "Mar 01 08:05",
+    "3",
+    "view_pricing > start_trial > subscribe"
+   ],
+   [
+    "315",
+    "1",
+    "Mar 02 11:15",
+    "2",
+    "view_pricing > view_pricing"
+   ],
+   [
+    "315",
+    "2",
+    "Mar 03 09:00",
+    "1",
+    "start_trial"
+   ],
+   [
+    "316",
+    "1",
+    "Mar 05 19:05",
+    "3",
+    "view_pricing > start_trial > subscribe"
+   ],
+   [
+    "317",
+    "1",
+    "Mar 08 13:05",
+    "2",
+    "view_pricing > subscribe"
+   ],
+   [
+    "317",
+    "2",
+    "Mar 09 10:00",
+    "1",
+    "cancel"
+   ],
+   [
+    "318",
+    "1",
+    "Mar 09 09:31",
+    "2",
+    "start_trial > view_pricing"
+   ],
+   [
+    "319",
+    "1",
+    "Mar 12 05:50",
+    "2",
+    "start_trial > subscribe"
+   ],
+   [
+    "320",
+    "1",
+    "Mar 15 17:25",
+    "3",
+    "view_pricing > start_trial > subscribe"
+   ],
+   [
+    "321",
+    "1",
+    "Mar 21 08:35",
+    "1",
+    "view_pricing"
+   ],
+   [
+    "321",
+    "2",
+    "Mar 22 08:00",
+    "1",
+    "start_trial"
+   ],
+   [
+    "322",
+    "1",
+    "Mar 29 00:02",
+    "1",
+    "view_pricing"
+   ],
+   [
+    "323",
+    "1",
+    "Mar 31 16:05",
+    "2",
+    "view_pricing > start_trial"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH flagged AS (\n  SELECT member_id, event_id, event_name, occurred_at,\n         CASE WHEN occurred_at - LAG(occurred_at) OVER (PARTITION BY member_id\n                                                       ORDER BY occurred_at, event_id)\n                   <= INTERVAL '30 minutes'\n              THEN 0 ELSE 1 END AS new_session\n  FROM app_events\n),\nnumbered AS (\n  SELECT *,\n         SUM(new_session) OVER (PARTITION BY member_id\n                                ORDER BY occurred_at, event_id) AS session_no\n  FROM flagged\n)\nSELECT member_id, session_no,\n       to_char(MIN(occurred_at), 'Mon DD HH24:MI') AS started,\n       COUNT(*) AS events,\n       string_agg(event_name, ' > ' ORDER BY occurred_at, event_id) AS path\nFROM numbered\nGROUP BY member_id, session_no\nORDER BY member_id, session_no;"
+ },
+ "SBP-B03-C06-Q025-T": {
+  "columns": [
+   "sessions",
+   "with_pricing_view",
+   "converted_in_session"
+  ],
+  "rows": [
+   [
+    "16",
+    "12",
+    "7"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH flagged AS (\n  SELECT member_id, event_id, event_name, occurred_at,\n         CASE WHEN occurred_at - LAG(occurred_at) OVER (PARTITION BY member_id\n                                                       ORDER BY occurred_at, event_id)\n                   <= INTERVAL '30 minutes'\n              THEN 0 ELSE 1 END AS new_session\n  FROM app_events\n),\nnumbered AS (\n  SELECT *,\n         SUM(new_session) OVER (PARTITION BY member_id\n                                ORDER BY occurred_at, event_id) AS session_no\n  FROM flagged\n),\nsessions AS (\n  SELECT member_id, session_no,\n         MIN(occurred_at) FILTER (WHERE event_name = 'view_pricing') AS first_view,\n         MAX(occurred_at) FILTER (WHERE event_name = 'subscribe') AS last_subscribe\n  FROM numbered\n  GROUP BY member_id, session_no\n)\nSELECT COUNT(*) AS sessions,\n       COUNT(first_view) AS with_pricing_view,\n       COUNT(*) FILTER (WHERE last_subscribe > first_view) AS converted_in_session\nFROM sessions;"
+ },
+ "SBP-B03-C07-Q002-S": {
+  "columns": [
+   "workout_id",
+   "tags",
+   "like_says_run",
+   "split_says_run"
+  ],
+  "rows": [
+   [
+    "1",
+    "run,outdoor",
+    "t",
+    "t"
+   ],
+   [
+    "2",
+    "outdoor,trail-run",
+    "t",
+    "f"
+   ],
+   [
+    "3",
+    "morning, run",
+    "t",
+    "f"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH w (workout_id, tags) AS (\n  VALUES (1, 'run,outdoor'),\n         (2, 'outdoor,trail-run'),\n         (3, 'morning, run')\n)\nSELECT workout_id, tags,\n       tags LIKE '%run%' AS like_says_run,\n       'run' = ANY (string_to_array(tags, ',')) AS split_says_run\nFROM w\nORDER BY workout_id;"
+ },
+ "SBP-B03-C07-Q003-S": {
+  "columns": [
+   "member_id",
+   "challenges_joined"
+  ],
+  "rows": [
+   [
+    "301",
+    "3"
+   ],
+   [
+    "302",
+    "2"
+   ],
+   [
+    "311",
+    "2"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, COUNT(*) AS challenges_joined\nFROM challenge_entries\nGROUP BY member_id\nHAVING COUNT(*) > 1\nORDER BY member_id;"
+ },
+ "SBP-B03-C07-Q004-S": {
+  "columns": [
+   "float_adds_up",
+   "numeric_adds_up"
+  ],
+  "rows": [
+   [
+    "f",
+    "t"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT 0.1::float8 + 0.2::float8 = 0.3::float8 AS float_adds_up,\n       0.1::numeric + 0.2::numeric = 0.3::numeric AS numeric_adds_up;"
+ },
+ "SBP-B03-C07-Q005-E": {
+  "error": {
+   "sqlstate": "23514",
+   "message": "new row for relation \"workouts\" violates check constraint \"workouts_minutes_check\""
+  },
+  "pre": [],
+  "sql": "INSERT INTO workouts (workout_id, member_id, started_at, activity, minutes, calories)\nVALUES (9100, 301, '2026-03-15 07:00+00', 'run', 0, 250);"
+ },
+ "SBP-B03-C07-Q005-S": {
+  "columns": [
+   "workout_id",
+   "minutes",
+   "calories"
+  ],
+  "rows": [
+   [
+    "9101",
+    "30",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "INSERT INTO workouts (workout_id, member_id, started_at, activity, minutes, calories)\nVALUES (9101, 301, '2026-03-15 07:00+00', 'run', 30, NULL)\nRETURNING workout_id, minutes, calories;"
+ },
+ "SBP-B03-C07-Q006-E": {
+  "error": {
+   "sqlstate": "23505",
+   "message": "duplicate key value violates unique constraint \"challenge_entries_pkey\""
+  },
+  "pre": [],
+  "sql": "INSERT INTO challenge_entries (challenge_id, member_id, joined_at, finished)\nVALUES (41, 301, '2026-03-12 08:00+00', false);"
+ },
+ "SBP-B03-C07-Q006-S": {
+  "columns": [
+   "ava_entries_in_41"
+  ],
+  "rows": [
+   [
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "INSERT INTO challenge_entries (challenge_id, member_id, joined_at, finished)\nVALUES (41, 301, '2026-03-12 08:00+00', false)\nON CONFLICT (challenge_id, member_id) DO NOTHING;\n\nSELECT COUNT(*) AS ava_entries_in_41\nFROM challenge_entries\nWHERE challenge_id = 41 AND member_id = 301;"
+ },
+ "SBP-B03-C07-Q007-S": {
+  "columns": [
+   "staff_without_team",
+   "members_not_referred"
+  ],
+  "rows": [
+   [
+    "1",
+    "14"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT COUNT(*) FROM staff WHERE team_id IS NULL) AS staff_without_team,\n       (SELECT COUNT(*) FROM members WHERE referred_by IS NULL) AS members_not_referred;"
+ },
+ "SBP-B03-C07-Q009-S": {
+  "columns": [
+   "member_id",
+   "display_name"
+  ],
+  "rows": [
+   [
+    "324",
+    "Yara Khoury"
+   ]
+  ],
+  "pre": [],
+  "sql": "DELETE FROM members WHERE member_id = 324\nRETURNING member_id, display_name;"
+ },
+ "SBP-B03-C07-Q009-E": {
+  "error": {
+   "sqlstate": "23503",
+   "message": "update or delete on table \"members\" violates foreign key constraint \"logins_member_id_fkey\" on table \"logins\""
+  },
+  "pre": [],
+  "sql": "DELETE FROM members WHERE member_id = 309;"
+ },
+ "SBP-B03-C07-Q010-A": {
+  "columns": [],
+  "rows": [],
+  "pre": [],
+  "sql": "CREATE UNIQUE INDEX one_open_subscription\n    ON subscriptions (member_id)\n WHERE ended_on IS NULL;"
+ },
+ "SBP-B03-C07-Q010-E": {
+  "error": {
+   "sqlstate": "23505",
+   "message": "duplicate key value violates unique constraint \"one_open_subscription\""
+  },
+  "pre": [
+   "CREATE UNIQUE INDEX one_open_subscription\n    ON subscriptions (member_id)\n WHERE ended_on IS NULL;"
+  ],
+  "sql": "INSERT INTO subscriptions (subscription_id, member_id, plan, price, started_on, ended_on)\nVALUES (7020, 301, 'annual', 120.00, '2026-03-20', NULL);"
+ },
+ "SBP-B03-C07-Q011-E": {
+  "error": {
+   "sqlstate": "23505",
+   "message": "could not create unique index \"members_email_lower_key\""
+  },
+  "pre": [],
+  "sql": "CREATE UNIQUE INDEX members_email_lower_key ON members (LOWER(email));"
+ },
+ "SBP-B03-C07-Q011-S": {
+  "columns": [
+   "email_key",
+   "member_ids"
+  ],
+  "rows": [
+   [
+    "quinn.ross@example.com",
+    "{317,318}"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT LOWER(email) AS email_key,\n       array_agg(member_id ORDER BY member_id) AS member_ids\nFROM members\nGROUP BY LOWER(email)\nHAVING COUNT(*) > 1;"
+ },
+ "SBP-B03-C07-Q013-S": {
+  "columns": [
+   "table_name"
+  ],
+  "rows": [
+   [
+    "shop_order_lines"
+   ],
+   [
+    "shop_orders"
+   ],
+   [
+    "shop_products"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE shop_products (\n    product_id  integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name        text          NOT NULL UNIQUE,\n    list_price  numeric(10,2) NOT NULL CHECK (list_price >= 0)\n);\n\nCREATE TABLE shop_orders (\n    order_id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    member_id    integer     NOT NULL REFERENCES members (member_id),\n    status       text        NOT NULL DEFAULT 'pending'\n                 CHECK (status IN ('pending', 'paid', 'refunded', 'canceled')),\n    placed_at    timestamptz NOT NULL DEFAULT now(),\n    ship_name    text        NOT NULL,\n    ship_line1   text        NOT NULL,\n    ship_city    text        NOT NULL,\n    ship_postal  text        NOT NULL,\n    ship_country char(2)     NOT NULL\n);\n\nCREATE TABLE shop_order_lines (\n    order_id    integer       NOT NULL REFERENCES shop_orders (order_id) ON DELETE CASCADE,\n    product_id  integer       NOT NULL REFERENCES shop_products (product_id),\n    quantity    integer       NOT NULL CHECK (quantity > 0),\n    unit_price  numeric(10,2) NOT NULL CHECK (unit_price >= 0),\n    PRIMARY KEY (order_id, product_id)\n);\n\nSELECT table_name\nFROM information_schema.tables\nWHERE table_name LIKE 'shop%'\nORDER BY table_name;"
+ },
+ "SBP-B03-C07-Q016-A": {
+  "columns": [],
+  "rows": [],
+  "pre": [],
+  "sql": "CREATE TABLE friendships (\n    member_a integer NOT NULL REFERENCES members (member_id),\n    member_b integer NOT NULL REFERENCES members (member_id),\n    since    date    NOT NULL,\n    PRIMARY KEY (member_a, member_b),\n    CHECK (member_a < member_b)\n);"
+ },
+ "SBP-B03-C07-Q016-E": {
+  "error": {
+   "sqlstate": "23514",
+   "message": "new row for relation \"friendships\" violates check constraint \"friendships_check\""
+  },
+  "pre": [
+   "CREATE TABLE friendships (\n    member_a integer NOT NULL REFERENCES members (member_id),\n    member_b integer NOT NULL REFERENCES members (member_id),\n    since    date    NOT NULL,\n    PRIMARY KEY (member_a, member_b),\n    CHECK (member_a < member_b)\n);"
+  ],
+  "sql": "INSERT INTO friendships (member_a, member_b, since)\nVALUES (302, 301, '2026-03-01');"
+ },
+ "SBP-B03-C07-Q020-S": {
+  "columns": [
+   "as_of",
+   "team_id",
+   "team_name"
+  ],
+  "rows": [
+   [
+    "2025-06-30",
+    "1",
+    "Platform"
+   ],
+   [
+    "2025-07-01",
+    "2",
+    "Mobile"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE staff_team_history (\n    staff_id   integer NOT NULL REFERENCES staff (staff_id),\n    team_id    integer NOT NULL REFERENCES teams (team_id),\n    valid_from date    NOT NULL,\n    valid_to   date    NULL,\n    PRIMARY KEY (staff_id, valid_from),\n    CHECK (valid_to IS NULL OR valid_to > valid_from)\n);\n\nINSERT INTO staff_team_history VALUES\n    (110, 1, '2024-01-15', '2025-07-01'),\n    (110, 2, '2025-07-01', NULL);\n\nSELECT d.as_of, h.team_id, t.team_name\nFROM (VALUES (DATE '2025-06-30'), (DATE '2025-07-01')) AS d (as_of)\nJOIN staff_team_history AS h\n  ON h.staff_id = 110\n AND h.valid_from <= d.as_of\n AND (h.valid_to IS NULL OR d.as_of < h.valid_to)\nJOIN teams AS t ON t.team_id = h.team_id\nORDER BY d.as_of;"
+ },
+ "SBP-B03-C07-Q024-S": {
+  "columns": [
+   "monthly_price",
+   "annual_price",
+   "days_in_period",
+   "unused_days",
+   "credit",
+   "due_now"
+  ],
+  "rows": [
+   [
+    "12.00",
+    "120.00",
+    "28",
+    "5",
+    "2.14",
+    "117.86"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT old.price AS monthly_price,\n       new.price AS annual_price,\n       old.ended_on - old.started_on AS days_in_period,\n       old.ended_on - new.started_on AS unused_days,\n       ROUND(old.price * (old.ended_on - new.started_on)\n                       / (old.ended_on - old.started_on), 2) AS credit,\n       new.price - ROUND(old.price * (old.ended_on - new.started_on)\n                                   / (old.ended_on - old.started_on), 2) AS due_now\nFROM subscriptions AS old\nJOIN subscriptions AS new ON new.subscription_id = 7012\nWHERE old.subscription_id = 7011;"
+ },
+ "SBP-B03-C07-Q025-S": {
+  "columns": [
+   "charges",
+   "mismatched",
+   "nullable"
+  ],
+  "rows": [
+   [
+    "31",
+    "0",
+    "NO"
+   ]
+  ],
+  "pre": [],
+  "sql": "ALTER TABLE charges ADD COLUMN amount_cents bigint;\n\nUPDATE charges\nSET amount_cents = (amount * 100)::bigint\nWHERE amount_cents IS NULL;\n\nALTER TABLE charges\n  ADD CONSTRAINT charges_amount_cents_not_null\n  CHECK (amount_cents IS NOT NULL) NOT VALID;\nALTER TABLE charges VALIDATE CONSTRAINT charges_amount_cents_not_null;\nALTER TABLE charges ALTER COLUMN amount_cents SET NOT NULL;\n\nSELECT COUNT(*) AS charges,\n       COUNT(*) FILTER (WHERE amount_cents <> amount * 100) AS mismatched,\n       (SELECT is_nullable FROM information_schema.columns\n        WHERE table_name = 'charges' AND column_name = 'amount_cents') AS nullable\nFROM charges;"
+ },
+ "SBP-B03-C08-BIG": {
+  "columns": [
+   "logins",
+   "charges",
+   "members"
+  ],
+  "rows": [
+   [
+    "200000",
+    "100000",
+    "50000"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE big_logins AS\nSELECT i AS login_id,\n       (i * 7919) % 20000 + 1 AS member_id,\n       TIMESTAMPTZ '2025-01-01 00:00+00' + i * INTERVAL '150 seconds' AS logged_in_at\nFROM generate_series(1, 200000) AS i;\nALTER TABLE big_logins ADD PRIMARY KEY (login_id);\n\nCREATE TABLE big_charges AS\nSELECT i AS charge_id,\n       i % 5000 + 1 AS subscription_id,\n       12.00 AS amount,\n       CASE WHEN i % 50 = 0 THEN 'failed'\n            WHEN i % 97 = 0 THEN 'refunded'\n            ELSE 'paid' END AS status,\n       TIMESTAMPTZ '2025-01-01 00:00+00' + i * INTERVAL '5 minutes' AS charged_at\nFROM generate_series(1, 100000) AS i;\nALTER TABLE big_charges ADD PRIMARY KEY (charge_id);\n\nCREATE TABLE big_members AS\nSELECT i AS member_id, 'Member' || i || '@Example.com' AS email\nFROM generate_series(1, 50000) AS i;\nALTER TABLE big_members ADD PRIMARY KEY (member_id);\n\nANALYZE big_logins;\nANALYZE big_charges;\nANALYZE big_members;\n\nSELECT (SELECT COUNT(*) FROM big_logins) AS logins,\n       (SELECT COUNT(*) FROM big_charges) AS charges,\n       (SELECT COUNT(*) FROM big_members) AS members;"
+ },
+ "SBP-B03-C08-Q006-S": {
+  "columns": [
+   "member_id",
+   "email"
+  ],
+  "rows": [
+   [
+    "317",
+    "Quinn.Ross@Example.com"
+   ],
+   [
+    "318",
+    "quinn.ross@example.com"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE INDEX members_email_lower_idx ON members (LOWER(email));\n\nSELECT member_id, email\nFROM members\nWHERE LOWER(email) = LOWER('Quinn.Ross@example.com')\nORDER BY member_id;"
+ },
+ "SBP-B03-C08-Q009-S": {
+  "columns": [
+   "cast_filter",
+   "range_filter"
+  ],
+  "rows": [
+   [
+    "6",
+    "6"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT COUNT(*) FROM logins\n        WHERE logged_in_at::date = DATE '2026-03-05') AS cast_filter,\n       (SELECT COUNT(*) FROM logins\n        WHERE logged_in_at >= '2026-03-05' AND logged_in_at < '2026-03-06') AS range_filter;"
+ },
+ "SBP-B03-C08-Q011-S": {
+  "columns": [
+   "plain",
+   "with_decimal",
+   "quoted"
+  ],
+  "rows": [
+   [
+    "integer",
+    "numeric",
+    "unknown"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT pg_typeof(4242) AS plain,\n       pg_typeof(4242.0) AS with_decimal,\n       pg_typeof('4242') AS quoted;"
+ },
+ "SBP-B03-C08-Q012-S": {
+  "columns": [
+   "charge_id",
+   "subscription_id",
+   "failed_on"
+  ],
+  "rows": [
+   [
+    "8017",
+    "7019",
+    "2026-03-01"
+   ],
+   [
+    "8019",
+    "7001",
+    "2026-03-03"
+   ],
+   [
+    "8029",
+    "7006",
+    "2026-03-20"
+   ],
+   [
+    "8031",
+    "7006",
+    "2026-03-21"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE INDEX charges_failed_idx ON charges (charged_at)\nWHERE status = 'failed';\n\nSELECT charge_id, subscription_id, charged_at::date AS failed_on\nFROM charges\nWHERE status = 'failed'\nORDER BY charged_at;"
+ },
+ "SBP-B03-C08-Q013-S": {
+  "columns": [
+   "day",
+   "active_members"
+  ],
+  "rows": [
+   [
+    "2026-03-08",
+    "6"
+   ],
+   [
+    "2026-03-09",
+    "6"
+   ],
+   [
+    "2026-03-10",
+    "5"
+   ],
+   [
+    "2026-03-11",
+    "3"
+   ],
+   [
+    "2026-03-12",
+    "3"
+   ],
+   [
+    "2026-03-13",
+    "4"
+   ],
+   [
+    "2026-03-14",
+    "3"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT logged_in_at::date AS day,\n       COUNT(DISTINCT member_id) AS active_members\nFROM logins\nWHERE logged_in_at >= TIMESTAMPTZ '2026-03-08 00:00+00'\n  AND logged_in_at <  TIMESTAMPTZ '2026-03-15 00:00+00'\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C09-Q002-A": {
+  "columns": [
+   "failed_left_inside"
+  ],
+  "rows": [
+   [
+    "0"
+   ]
+  ],
+  "pre": [],
+  "sql": "BEGIN;\nDELETE FROM charges WHERE status = 'failed';\nSELECT COUNT(*) AS failed_left_inside FROM charges WHERE status = 'failed';"
+ },
+ "SBP-B03-C09-Q002-S": {
+  "columns": [
+   "failed_after_rollback"
+  ],
+  "rows": [
+   [
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "BEGIN;\nDELETE FROM charges WHERE status = 'failed';\nROLLBACK;\nSELECT COUNT(*) AS failed_after_rollback FROM charges WHERE status = 'failed';"
+ },
+ "SBP-B03-C09-Q004-S": {
+  "columns": [
+   "rows_b_updated",
+   "balance"
+  ],
+  "rows": [
+   [
+    "0",
+    "150"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE credits (member_id integer PRIMARY KEY,\n                      balance integer NOT NULL,\n                      version integer NOT NULL);\nINSERT INTO credits VALUES (301, 100, 1);\n\n-- A read version 1 and saves first:\nUPDATE credits SET balance = 150, version = version + 1\nWHERE member_id = 301 AND version = 1;\n\n-- B also read version 1, and now tries to save:\nWITH b AS (\n  UPDATE credits SET balance = 130, version = version + 1\n  WHERE member_id = 301 AND version = 1\n  RETURNING 1\n)\nSELECT (SELECT COUNT(*) FROM b) AS rows_b_updated,\n       (SELECT balance FROM credits WHERE member_id = 301) AS balance;"
+ },
+ "SBP-B03-C09-Q005-S": {
+  "columns": [
+   "job_id"
+  ],
+  "rows": [
+   [
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE email_jobs (job_id integer PRIMARY KEY,\n                         status text NOT NULL DEFAULT 'pending');\nINSERT INTO email_jobs (job_id) SELECT g FROM generate_series(1, 3) AS g;\n\nUPDATE email_jobs\nSET status = 'running'\nWHERE job_id = (SELECT job_id\n                FROM email_jobs\n                WHERE status = 'pending'\n                ORDER BY job_id\n                FOR UPDATE SKIP LOCKED\n                LIMIT 1)\nRETURNING job_id;"
+ },
+ "SBP-B03-C09-Q007-S": {
+  "columns": [
+   "id",
+   "note"
+  ],
+  "rows": [
+   [
+    "1",
+    "good"
+   ],
+   [
+    "3",
+    "good"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE import_rows (id integer PRIMARY KEY, note text);\n\nBEGIN;\nINSERT INTO import_rows VALUES (1, 'good');\nSAVEPOINT row_2;\nINSERT INTO import_rows VALUES (2, 'turned out bad');\nROLLBACK TO SAVEPOINT row_2;\nINSERT INTO import_rows VALUES (3, 'good');\nCOMMIT;\n\nSELECT id, note FROM import_rows ORDER BY id;"
+ },
+ "SBP-B03-C09-Q009-S": {
+  "columns": [
+   "member_id",
+   "balance"
+  ],
+  "rows": [
+   [
+    "301",
+    "70"
+   ],
+   [
+    "302",
+    "80"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE credits (member_id integer PRIMARY KEY,\n                      balance integer NOT NULL CHECK (balance >= 0));\nINSERT INTO credits VALUES (301, 100), (302, 50);\n\nBEGIN;\nSELECT member_id FROM credits\nWHERE member_id IN (301, 302)\nORDER BY member_id\nFOR UPDATE;\n\nUPDATE credits SET balance = balance - 30 WHERE member_id = 301 AND balance >= 30;\nUPDATE credits SET balance = balance + 30 WHERE member_id = 302;\nCOMMIT;\n\nSELECT member_id, balance FROM credits ORDER BY member_id;"
+ },
+ "SBP-B03-C09-Q009-E": {
+  "error": {
+   "sqlstate": "23514",
+   "message": "new row for relation \"credits\" violates check constraint \"credits_balance_check\""
+  },
+  "pre": [
+   "CREATE TABLE credits (member_id integer PRIMARY KEY,\n                      balance integer NOT NULL CHECK (balance >= 0));\nINSERT INTO credits VALUES (301, 100), (302, 50);\n\nBEGIN;\nSELECT member_id FROM credits\nWHERE member_id IN (301, 302)\nORDER BY member_id\nFOR UPDATE;\n\nUPDATE credits SET balance = balance - 30 WHERE member_id = 301 AND balance >= 30;\nUPDATE credits SET balance = balance + 30 WHERE member_id = 302;\nCOMMIT;\n\nSELECT member_id, balance FROM credits ORDER BY member_id;"
+  ],
+  "sql": "UPDATE credits SET balance = balance - 500 WHERE member_id = 301;"
+ },
+ "SBP-B03-C09-Q012-S": {
+  "columns": [
+   "third_request_got_spot",
+   "booked"
+  ],
+  "rows": [
+   [
+    "0",
+    "10"
+   ]
+  ],
+  "pre": [],
+  "sql": "CREATE TABLE live_classes (class_id integer PRIMARY KEY,\n                           capacity integer NOT NULL,\n                           booked integer NOT NULL DEFAULT 0,\n                           CHECK (booked <= capacity));\nINSERT INTO live_classes VALUES (1, 10, 8);\n\n-- three requests for the last two spots, one after another:\nUPDATE live_classes SET booked = booked + 1\nWHERE class_id = 1 AND booked < capacity;\nUPDATE live_classes SET booked = booked + 1\nWHERE class_id = 1 AND booked < capacity;\nWITH third AS (\n  UPDATE live_classes SET booked = booked + 1\n  WHERE class_id = 1 AND booked < capacity\n  RETURNING booked\n)\nSELECT (SELECT COUNT(*) FROM third) AS third_request_got_spot,\n       (SELECT booked FROM live_classes WHERE class_id = 1) AS booked;"
+ },
+ "SBP-B03-C10-COVER": {
+  "columns": [
+   "source",
+   "first_day",
+   "last_day"
+  ],
+  "rows": [
+   [
+    "logins",
+    "2026-03-01",
+    "2026-03-14"
+   ],
+   [
+    "workouts",
+    "2026-03-01",
+    "2026-03-14"
+   ],
+   [
+    "charges",
+    "2026-01-03",
+    "2026-03-21"
+   ],
+   [
+    "app_events",
+    "2026-03-01",
+    "2026-03-31"
+   ],
+   [
+    "members (signups)",
+    "2026-01-03",
+    "2026-03-31"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT 'logins' AS source, MIN(logged_in_at)::date AS first_day, MAX(logged_in_at)::date AS last_day\nFROM logins\nUNION ALL\nSELECT 'workouts', MIN(started_at)::date, MAX(started_at)::date FROM workouts\nUNION ALL\nSELECT 'charges', MIN(charged_at)::date, MAX(charged_at)::date FROM charges\nUNION ALL\nSELECT 'app_events', MIN(occurred_at)::date, MAX(occurred_at)::date FROM app_events\nUNION ALL\nSELECT 'members (signups)', MIN(signed_up_at)::date, MAX(signed_up_at)::date FROM members;"
+ },
+ "SBP-B03-C10-Q001-S": {
+  "columns": [
+   "week_start",
+   "avg_dau",
+   "wau",
+   "stickiness"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "5.86",
+    "13",
+    "0.45"
+   ],
+   [
+    "2026-03-08",
+    "4.29",
+    "12",
+    "0.36"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH daily AS (\n  SELECT logged_in_at::date AS day,\n         COUNT(DISTINCT member_id) AS dau\n  FROM logins\n  GROUP BY 1\n),\nweeks AS (\n  SELECT DATE '2026-03-01' AS week_start\n  UNION ALL SELECT DATE '2026-03-08'\n)\nSELECT w.week_start,\n       ROUND(AVG(d.dau), 2) AS avg_dau,\n       (SELECT COUNT(DISTINCT l.member_id) FROM logins AS l\n        WHERE l.logged_in_at >= w.week_start\n          AND l.logged_in_at < w.week_start + 7) AS wau,\n       ROUND(AVG(d.dau) / (SELECT COUNT(DISTINCT l.member_id) FROM logins AS l\n                           WHERE l.logged_in_at >= w.week_start\n                             AND l.logged_in_at < w.week_start + 7), 2) AS stickiness\nFROM weeks AS w\nJOIN daily AS d ON d.day >= w.week_start AND d.day < w.week_start + 7\nGROUP BY w.week_start\nORDER BY w.week_start;"
+ },
+ "SBP-B03-C10-Q002-S": {
+  "columns": [
+   "february_signups",
+   "active_in_march"
+  ],
+  "rows": [
+   [
+    "7",
+    "6"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS february_signups,\n       COUNT(*) FILTER (WHERE EXISTS (\n         SELECT 1 FROM logins AS l\n         WHERE l.member_id = m.member_id\n           AND l.logged_in_at >= '2026-03-01'\n           AND l.logged_in_at <  '2026-04-01')) AS active_in_march\nFROM members AS m\nWHERE m.signed_up_at >= '2026-02-01'\n  AND m.signed_up_at <  '2026-03-01';"
+ },
+ "SBP-B03-C10-Q003-S": {
+  "columns": [
+   "active_days",
+   "members"
+  ],
+  "rows": [
+   [
+    "6",
+    "2"
+   ],
+   [
+    "5",
+    "1"
+   ],
+   [
+    "4",
+    "2"
+   ],
+   [
+    "3",
+    "2"
+   ],
+   [
+    "2",
+    "4"
+   ],
+   [
+    "1",
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH per_member AS (\n  SELECT member_id, COUNT(DISTINCT started_at::date) AS active_days\n  FROM workouts\n  GROUP BY member_id\n)\nSELECT active_days, COUNT(*) AS members\nFROM per_member\nGROUP BY active_days\nORDER BY active_days DESC;"
+ },
+ "SBP-B03-C10-Q004-S": {
+  "columns": [
+   "member_id",
+   "display_name",
+   "plan",
+   "last_login"
+  ],
+  "rows": [
+   [
+    "305",
+    "Elif Yilmaz",
+    "monthly",
+    null
+   ],
+   [
+    "313",
+    "Mateo Silva",
+    "monthly",
+    null
+   ],
+   [
+    "312",
+    "Lea Fontaine",
+    "monthly",
+    "2026-03-03"
+   ],
+   [
+    "314",
+    "Nora Haddad",
+    "monthly",
+    "2026-03-03"
+   ],
+   [
+    "308",
+    "Hana Ito",
+    "annual",
+    "2026-03-06"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.member_id, m.display_name, s.plan,\n       (SELECT MAX(l.logged_in_at)::date FROM logins AS l\n        WHERE l.member_id = s.member_id) AS last_login\nFROM subscriptions AS s\nJOIN members AS m ON m.member_id = s.member_id\nWHERE s.started_on <= DATE '2026-03-14'\n  AND (s.ended_on IS NULL OR s.ended_on > DATE '2026-03-14')\n  AND NOT EXISTS (SELECT 1 FROM logins AS l\n                  WHERE l.member_id = s.member_id\n                    AND l.logged_in_at >= '2026-03-08'\n                    AND l.logged_in_at <  '2026-03-15')\nORDER BY last_login NULLS FIRST, s.member_id;"
+ },
+ "SBP-B03-C10-Q005-S": {
+  "columns": [
+   "title",
+   "entrants",
+   "finished",
+   "unknown",
+   "pct_of_known"
+  ],
+  "rows": [
+   [
+    "March Miles",
+    "6",
+    "3",
+    "1",
+    "60.0"
+   ],
+   [
+    "Yoga Week",
+    "4",
+    "3",
+    "0",
+    "75.0"
+   ],
+   [
+    "Spring Sprint",
+    "4",
+    "3",
+    "0",
+    "75.0"
+   ],
+   [
+    "April Climb",
+    "0",
+    "0",
+    "0",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT c.title,\n       COUNT(e.member_id) AS entrants,\n       COUNT(*) FILTER (WHERE e.finished) AS finished,\n       COUNT(e.member_id) FILTER (WHERE e.finished IS NULL) AS unknown,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE e.finished)\n             / NULLIF(COUNT(e.finished), 0), 1) AS pct_of_known\nFROM challenges AS c\nLEFT JOIN challenge_entries AS e ON e.challenge_id = c.challenge_id\nGROUP BY c.challenge_id, c.title\nORDER BY c.challenge_id;"
+ },
+ "SBP-B03-C10-Q006-S": {
+  "columns": [
+   "member_id",
+   "joined",
+   "before_7d",
+   "after_7d",
+   "days_observed_after"
+  ],
+  "rows": [
+   [
+    "301",
+    "2026-03-12",
+    "3",
+    "0",
+    "3"
+   ],
+   [
+    "302",
+    "2026-03-08",
+    "2",
+    "0",
+    "7"
+   ],
+   [
+    "311",
+    "2026-03-13",
+    "4",
+    "1",
+    "2"
+   ],
+   [
+    "319",
+    "2026-03-13",
+    "2",
+    "0",
+    "2"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT e.member_id,\n       e.joined_at::date AS joined,\n       COUNT(w.workout_id) FILTER (WHERE w.started_at >= e.joined_at - INTERVAL '7 days'\n                                     AND w.started_at <  e.joined_at) AS before_7d,\n       COUNT(w.workout_id) FILTER (WHERE w.started_at >= e.joined_at\n                                     AND w.started_at <  e.joined_at + INTERVAL '7 days') AS after_7d,\n       DATE '2026-03-15' - e.joined_at::date AS days_observed_after\nFROM challenge_entries AS e\nLEFT JOIN workouts AS w ON w.member_id = e.member_id\nWHERE e.challenge_id = 43\nGROUP BY e.member_id, e.joined_at\nORDER BY e.member_id;"
+ },
+ "SBP-B03-C10-Q007-S": {
+  "columns": [
+   "requests",
+   "accepted",
+   "declined",
+   "pending",
+   "acceptance_pct",
+   "median_hours_to_respond"
+  ],
+  "rows": [
+   [
+    "16",
+    "11",
+    "2",
+    "3",
+    "84.6",
+    "9.8"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS requests,\n       COUNT(*) FILTER (WHERE status = 'accepted') AS accepted,\n       COUNT(*) FILTER (WHERE status = 'declined') AS declined,\n       COUNT(*) FILTER (WHERE status = 'pending') AS pending,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'accepted')\n             / COUNT(*) FILTER (WHERE status <> 'pending'), 1) AS acceptance_pct,\n       ROUND((percentile_cont(0.5) WITHIN GROUP (\n                ORDER BY EXTRACT(EPOCH FROM responded_at - sent_at) / 3600)\n             )::numeric, 1) AS median_hours_to_respond\nFROM friend_requests;"
+ },
+ "SBP-B03-C10-Q008-S": {
+  "columns": [
+   "trials",
+   "fully_observed",
+   "converted_in_7d"
+  ],
+  "rows": [
+   [
+    "8",
+    "7",
+    "4"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH trials AS (\n  SELECT member_id, MIN(occurred_at) AS trial_at\n  FROM app_events\n  WHERE event_name = 'start_trial'\n  GROUP BY member_id\n),\ndata_end AS (\n  SELECT MAX(occurred_at) AS last_event FROM app_events\n)\nSELECT COUNT(*) AS trials,\n       COUNT(*) FILTER (WHERE t.trial_at + INTERVAL '7 days' <= d.last_event) AS fully_observed,\n       COUNT(*) FILTER (WHERE t.trial_at + INTERVAL '7 days' <= d.last_event\n                          AND EXISTS (SELECT 1 FROM app_events AS e\n                                      WHERE e.member_id = t.member_id\n                                        AND e.event_name = 'subscribe'\n                                        AND e.occurred_at > t.trial_at\n                                        AND e.occurred_at <= t.trial_at + INTERVAL '7 days'))\n         AS converted_in_7d\nFROM trials AS t\nCROSS JOIN data_end AS d;"
+ },
+ "SBP-B03-C10-Q009-S": {
+  "columns": [
+   "referred",
+   "joined_before_march",
+   "members",
+   "subscribed"
+  ],
+  "rows": [
+   [
+    "f",
+    "f",
+    "7",
+    "3"
+   ],
+   [
+    "f",
+    "t",
+    "7",
+    "6"
+   ],
+   [
+    "t",
+    "f",
+    "4",
+    "2"
+   ],
+   [
+    "t",
+    "t",
+    "6",
+    "6"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (referred_by IS NOT NULL) AS referred,\n       (signed_up_at < '2026-03-01') AS joined_before_march,\n       COUNT(*) AS members,\n       COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM subscriptions AS s\n                                      WHERE s.member_id = m.member_id)) AS subscribed\nFROM members AS m\nGROUP BY 1, 2\nORDER BY 1, 2;"
+ },
+ "SBP-B03-C10-Q010-T": {
+  "columns": [
+   "member_id",
+   "assignments",
+   "variants"
+  ],
+  "rows": [
+   [
+    "317",
+    "2",
+    "treatment then control"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, COUNT(*) AS assignments,\n       string_agg(variant, ' then ' ORDER BY assigned_at) AS variants\nFROM experiment_assignments\nWHERE experiment = 'pricing_v2'\nGROUP BY member_id\nHAVING COUNT(*) > 1;"
+ },
+ "SBP-B03-C10-Q010-S": {
+  "columns": [
+   "variant",
+   "members",
+   "converted"
+  ],
+  "rows": [
+   [
+    "control",
+    "5",
+    "3"
+   ],
+   [
+    "treatment",
+    "4",
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH clean AS (\n  SELECT member_id, MIN(variant) AS variant, MIN(assigned_at) AS assigned_at\n  FROM experiment_assignments\n  WHERE experiment = 'pricing_v2'\n  GROUP BY member_id\n  HAVING COUNT(DISTINCT variant) = 1\n)\nSELECT c.variant,\n       COUNT(*) AS members,\n       COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM app_events AS e\n                                      WHERE e.member_id = c.member_id\n                                        AND e.event_name = 'subscribe'\n                                        AND e.occurred_at > c.assigned_at)) AS converted\nFROM clean AS c\nGROUP BY c.variant\nORDER BY c.variant;"
+ },
+ "SBP-B03-C10-Q011-S": {
+  "columns": [
+   "paid_charges",
+   "refunds",
+   "paid_amount",
+   "refunded_amount",
+   "refund_pct_of_amount"
+  ],
+  "rows": [
+   [
+    "26",
+    "1",
+    "840.00",
+    "12.00",
+    "1.43"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) FILTER (WHERE status = 'paid') AS paid_charges,\n       COUNT(*) FILTER (WHERE status = 'refunded') AS refunds,\n       SUM(amount) FILTER (WHERE status = 'paid') AS paid_amount,\n       SUM(amount) FILTER (WHERE status = 'refunded') AS refunded_amount,\n       ROUND(100 * SUM(amount) FILTER (WHERE status = 'refunded')\n                 / SUM(amount) FILTER (WHERE status = 'paid'), 2) AS refund_pct_of_amount\nFROM charges;"
+ },
+ "SBP-B03-C10-Q012-S": {
+  "columns": [
+   "country",
+   "paying_members",
+   "net_cash"
+  ],
+  "rows": [
+   [
+    "US",
+    "4",
+    "180.00"
+   ],
+   [
+    "NG",
+    "2",
+    "144.00"
+   ],
+   [
+    "GH",
+    "1",
+    "132.00"
+   ],
+   [
+    "DK",
+    "1",
+    "120.00"
+   ],
+   [
+    "JP",
+    "1",
+    "120.00"
+   ],
+   [
+    "FR",
+    "2",
+    "42.00"
+   ],
+   [
+    "DE",
+    "1",
+    "24.00"
+   ],
+   [
+    "TR",
+    "1",
+    "18.00"
+   ],
+   [
+    "AE",
+    "1",
+    "12.00"
+   ],
+   [
+    "BR",
+    "1",
+    "12.00"
+   ],
+   [
+    "IN",
+    "1",
+    "12.00"
+   ],
+   [
+    "SE",
+    "1",
+    "12.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT m.country,\n       COUNT(DISTINCT m.member_id) AS paying_members,\n       SUM(CASE c.status WHEN 'paid' THEN c.amount\n                         WHEN 'refunded' THEN -c.amount\n                         ELSE 0 END) AS net_cash\nFROM charges AS c\nJOIN subscriptions AS s ON s.subscription_id = c.subscription_id\nJOIN members AS m ON m.member_id = s.member_id\nGROUP BY m.country\nORDER BY net_cash DESC, m.country;"
+ },
+ "SBP-B03-C10-Q013-S": {
+  "columns": [
+   "subscription_id",
+   "failed_on",
+   "recovered_on"
+  ],
+  "rows": [
+   [
+    "7019",
+    "2026-03-01",
+    "2026-03-02"
+   ],
+   [
+    "7001",
+    "2026-03-03",
+    "2026-03-04"
+   ],
+   [
+    "7006",
+    "2026-03-20",
+    null
+   ],
+   [
+    "7006",
+    "2026-03-21",
+    null
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT f.subscription_id,\n       f.charged_at::date AS failed_on,\n       (SELECT MIN(p.charged_at)::date\n        FROM charges AS p\n        WHERE p.subscription_id = f.subscription_id\n          AND p.status = 'paid'\n          AND p.charged_at > f.charged_at) AS recovered_on\nFROM charges AS f\nWHERE f.status = 'failed'\nORDER BY f.charged_at;"
+ },
+ "SBP-B03-C10-Q014-S": {
+  "columns": [
+   "day",
+   "paying_members",
+   "subscriptions"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "11",
+    "11"
+   ],
+   [
+    "2026-03-02",
+    "11",
+    "11"
+   ],
+   [
+    "2026-03-03",
+    "11",
+    "11"
+   ],
+   [
+    "2026-03-04",
+    "11",
+    "11"
+   ],
+   [
+    "2026-03-05",
+    "12",
+    "12"
+   ],
+   [
+    "2026-03-06",
+    "12",
+    "12"
+   ],
+   [
+    "2026-03-07",
+    "12",
+    "12"
+   ],
+   [
+    "2026-03-08",
+    "13",
+    "13"
+   ],
+   [
+    "2026-03-09",
+    "12",
+    "12"
+   ],
+   [
+    "2026-03-10",
+    "13",
+    "14"
+   ],
+   [
+    "2026-03-11",
+    "13",
+    "14"
+   ],
+   [
+    "2026-03-12",
+    "13",
+    "14"
+   ],
+   [
+    "2026-03-13",
+    "13",
+    "14"
+   ],
+   [
+    "2026-03-14",
+    "13",
+    "14"
+   ],
+   [
+    "2026-03-15",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-16",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-17",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-18",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-19",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-20",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-21",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-22",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-23",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-24",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-25",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-26",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-27",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-28",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-29",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-30",
+    "14",
+    "14"
+   ],
+   [
+    "2026-03-31",
+    "14",
+    "14"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH days AS (\n  SELECT d::date AS day\n  FROM generate_series(DATE '2026-03-01', DATE '2026-03-31', INTERVAL '1 day') AS d\n)\nSELECT days.day,\n       COUNT(DISTINCT s.member_id) AS paying_members,\n       COUNT(s.subscription_id) AS subscriptions\nFROM days\nLEFT JOIN subscriptions AS s\n       ON s.started_on <= days.day\n      AND (s.ended_on IS NULL OR days.day < s.ended_on)\nGROUP BY days.day\nORDER BY days.day;"
+ },
+ "SBP-B03-C10-Q015-S": {
+  "columns": [
+   "subscribed_at_start",
+   "churned",
+   "who"
+  ],
+  "rows": [
+   [
+    "10",
+    "2",
+    "304, 307"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH covering AS (\n  SELECT d.day, s.member_id\n  FROM (VALUES (DATE '2026-02-28'), (DATE '2026-03-31')) AS d (day)\n  JOIN subscriptions AS s\n    ON s.started_on <= d.day AND (s.ended_on IS NULL OR d.day < s.ended_on)\n),\nstart_group AS (SELECT DISTINCT member_id FROM covering WHERE day = DATE '2026-02-28'),\nend_group   AS (SELECT DISTINCT member_id FROM covering WHERE day = DATE '2026-03-31')\nSELECT (SELECT COUNT(*) FROM start_group) AS subscribed_at_start,\n       (SELECT COUNT(*) FROM start_group\n        WHERE member_id NOT IN (SELECT member_id FROM end_group)) AS churned,\n       (SELECT string_agg(member_id::text, ', ' ORDER BY member_id) FROM start_group\n        WHERE member_id NOT IN (SELECT member_id FROM end_group)) AS who;"
+ },
+ "SBP-B03-C10-Q016-S": {
+  "columns": [
+   "member_id",
+   "subscription_id",
+   "previous_end",
+   "started_on",
+   "days_away"
+  ],
+  "rows": [
+   [
+    "302",
+    "7003",
+    "2026-02-04",
+    "2026-03-10",
+    "34"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH ordered AS (\n  SELECT member_id, subscription_id, started_on,\n         LAG(ended_on) OVER (PARTITION BY member_id ORDER BY started_on) AS previous_end\n  FROM subscriptions\n)\nSELECT member_id, subscription_id, previous_end, started_on,\n       started_on - previous_end AS days_away\nFROM ordered\nWHERE started_on > previous_end\nORDER BY member_id;"
+ },
+ "SBP-B03-C10-Q017-S": {
+  "columns": [
+   "movement",
+   "members",
+   "mrr_change"
+  ],
+  "rows": [
+   [
+    "new",
+    "5",
+    "58.00"
+   ],
+   [
+    "reactivated",
+    "1",
+    "10.00"
+   ],
+   [
+    "unchanged",
+    "7",
+    "0.00"
+   ],
+   [
+    "contraction",
+    "1",
+    "-2.00"
+   ],
+   [
+    "churned",
+    "2",
+    "-24.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH snap AS (\n  SELECT d.day, s.member_id,\n         SUM(CASE s.plan WHEN 'annual' THEN s.price / 12 ELSE s.price END) AS mrr\n  FROM (VALUES (DATE '2026-02-28'), (DATE '2026-03-31')) AS d (day)\n  JOIN subscriptions AS s\n    ON s.started_on <= d.day AND (s.ended_on IS NULL OR d.day < s.ended_on)\n  GROUP BY d.day, s.member_id\n),\ncompared AS (\n  SELECT COALESCE(a.member_id, b.member_id) AS member_id,\n         COALESCE(a.mrr, 0) AS mrr_start,\n         COALESCE(b.mrr, 0) AS mrr_end\n  FROM (SELECT * FROM snap WHERE day = DATE '2026-02-28') AS a\n  FULL JOIN (SELECT * FROM snap WHERE day = DATE '2026-03-31') AS b\n    ON b.member_id = a.member_id\n),\nclassified AS (\n  SELECT member_id, mrr_end - mrr_start AS change,\n         CASE WHEN mrr_start = 0 AND EXISTS (SELECT 1 FROM subscriptions AS s\n                                             WHERE s.member_id = compared.member_id\n                                               AND s.started_on < DATE '2026-03-01')\n                   THEN 'reactivated'\n              WHEN mrr_start = 0 THEN 'new'\n              WHEN mrr_end = 0 THEN 'churned'\n              WHEN mrr_end > mrr_start THEN 'expansion'\n              WHEN mrr_end < mrr_start THEN 'contraction'\n              ELSE 'unchanged' END AS movement\n  FROM compared\n)\nSELECT movement, COUNT(*) AS members, ROUND(SUM(change), 2) AS mrr_change\nFROM classified\nGROUP BY movement\nORDER BY mrr_change DESC, movement;"
+ },
+ "SBP-B03-C10-Q018-S": {
+  "columns": [
+   "accounts",
+   "people",
+   "ever_logged_in",
+   "active_last_week",
+   "subscribed_mar_31"
+  ],
+  "rows": [
+   [
+    "24",
+    "23",
+    "17",
+    "12",
+    "14"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT COUNT(*) FROM members) AS accounts,\n       (SELECT COUNT(DISTINCT LOWER(email)) FROM members) AS people,\n       (SELECT COUNT(DISTINCT member_id) FROM logins) AS ever_logged_in,\n       (SELECT COUNT(DISTINCT member_id) FROM logins\n        WHERE logged_in_at >= '2026-03-08' AND logged_in_at < '2026-03-15') AS active_last_week,\n       (SELECT COUNT(DISTINCT member_id) FROM subscriptions\n        WHERE started_on <= DATE '2026-03-31'\n          AND (ended_on IS NULL OR ended_on > DATE '2026-03-31')) AS subscribed_mar_31;"
+ },
+ "SBP-B03-C10-Q019-S": {
+  "columns": [
+   "cohort",
+   "members",
+   "jan",
+   "feb",
+   "mar",
+   "total",
+   "per_member"
+  ],
+  "rows": [
+   [
+    "2026-01-01",
+    "6",
+    "165.00",
+    "45.00",
+    "144.00",
+    "354.00",
+    "59.00"
+   ],
+   [
+    "2026-02-01",
+    "7",
+    null,
+    "165.00",
+    "153.00",
+    "318.00",
+    "45.43"
+   ],
+   [
+    "2026-03-01",
+    "11",
+    null,
+    null,
+    "156.00",
+    "156.00",
+    "14.18"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH cohort_size AS (\n  SELECT date_trunc('month', signed_up_at)::date AS cohort, COUNT(*) AS members\n  FROM members\n  GROUP BY 1\n),\ncash AS (\n  SELECT date_trunc('month', m.signed_up_at)::date AS cohort,\n         SUM(CASE c.status WHEN 'paid' THEN c.amount\n                           WHEN 'refunded' THEN -c.amount\n                           ELSE 0 END) FILTER (WHERE c.charged_at < '2026-02-01') AS jan,\n         SUM(CASE c.status WHEN 'paid' THEN c.amount\n                           WHEN 'refunded' THEN -c.amount\n                           ELSE 0 END) FILTER (WHERE c.charged_at >= '2026-02-01'\n                                                 AND c.charged_at < '2026-03-01') AS feb,\n         SUM(CASE c.status WHEN 'paid' THEN c.amount\n                           WHEN 'refunded' THEN -c.amount\n                           ELSE 0 END) FILTER (WHERE c.charged_at >= '2026-03-01') AS mar\n  FROM charges AS c\n  JOIN subscriptions AS s ON s.subscription_id = c.subscription_id\n  JOIN members AS m ON m.member_id = s.member_id\n  GROUP BY 1\n)\nSELECT z.cohort, z.members, c.jan, c.feb, c.mar,\n       COALESCE(c.jan, 0) + COALESCE(c.feb, 0) + COALESCE(c.mar, 0) AS total,\n       ROUND((COALESCE(c.jan, 0) + COALESCE(c.feb, 0) + COALESCE(c.mar, 0)) / z.members, 2)\n         AS per_member\nFROM cohort_size AS z\nLEFT JOIN cash AS c ON c.cohort = z.cohort\nORDER BY z.cohort;"
+ },
+ "SBP-B03-C10-Q020-S": {
+  "columns": [
+   "new_people",
+   "weekly_active",
+   "workouts",
+   "net_cash",
+   "failed_charges"
+  ],
+  "rows": [
+   [
+    "2",
+    "12",
+    "14",
+    "264.00",
+    "0 of 6"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH wk AS (\n  SELECT TIMESTAMPTZ '2026-03-08 00:00+00' AS starts,\n         TIMESTAMPTZ '2026-03-15 00:00+00' AS ends\n)\nSELECT (SELECT COUNT(DISTINCT LOWER(email)) FROM members, wk\n        WHERE signed_up_at >= wk.starts AND signed_up_at < wk.ends) AS new_people,\n       (SELECT COUNT(DISTINCT member_id) FROM logins, wk\n        WHERE logged_in_at >= wk.starts AND logged_in_at < wk.ends) AS weekly_active,\n       (SELECT COUNT(*) FROM workouts, wk\n        WHERE started_at >= wk.starts AND started_at < wk.ends) AS workouts,\n       (SELECT SUM(CASE status WHEN 'paid' THEN amount\n                               WHEN 'refunded' THEN -amount\n                               ELSE 0 END) FROM charges, wk\n        WHERE charged_at >= wk.starts AND charged_at < wk.ends) AS net_cash,\n       (SELECT COUNT(*) FILTER (WHERE status = 'failed') || ' of ' || COUNT(*)\n        FROM charges, wk\n        WHERE charged_at >= wk.starts AND charged_at < wk.ends) AS failed_charges;"
+ },
+ "SBP-B03-C11-Q001-S": {
+  "columns": [
+   "login_id",
+   "member_id",
+   "logged_in_at"
+  ],
+  "rows": [
+   [
+    "5074",
+    "311",
+    "2026-03-14 20:00:00+00"
+   ],
+   [
+    "5073",
+    "306",
+    "2026-03-14 06:30:00+00"
+   ],
+   [
+    "5072",
+    "319",
+    "2026-03-14 06:05:00+00"
+   ],
+   [
+    "5071",
+    "311",
+    "2026-03-13 20:00:00+00"
+   ],
+   [
+    "5070",
+    "310",
+    "2026-03-13 09:00:00+00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT login_id, member_id, logged_in_at\nFROM logins\nORDER BY logged_in_at DESC, login_id DESC\nLIMIT 5;"
+ },
+ "SBP-B03-C11-Q002-S": {
+  "columns": [
+   "pct_worked_out"
+  ],
+  "rows": [
+   [
+    "62.5"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT member_id) FROM workouts)\n                   / (SELECT COUNT(*) FROM members), 1) AS pct_worked_out;"
+ },
+ "SBP-B03-C11-Q003-S": {
+  "columns": [
+   "member_id",
+   "email"
+  ],
+  "rows": [
+   [
+    "317",
+    "Quinn.Ross@Example.com"
+   ],
+   [
+    "318",
+    "quinn.ross@example.com"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id, email\nFROM members\nWHERE LOWER(email) = LOWER('Quinn.Ross@example.com')\nORDER BY member_id;"
+ },
+ "SBP-B03-C11-Q004-S": {
+  "columns": [
+   "with_between",
+   "half_open"
+  ],
+  "rows": [
+   [
+    "39",
+    "44"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) FILTER (WHERE logged_in_at BETWEEN '2026-03-01' AND '2026-03-07') AS with_between,\n       COUNT(*) FILTER (WHERE logged_in_at >= '2026-03-01'\n                          AND logged_in_at <  '2026-03-08') AS half_open\nFROM logins;"
+ },
+ "SBP-B03-C11-Q005-S": {
+  "columns": [
+   "show_one_with_count_star",
+   "really_zero"
+  ],
+  "rows": [
+   [
+    "13",
+    "9"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) FILTER (WHERE workouts_counted_as_rows = 1) AS show_one_with_count_star,\n       COUNT(*) FILTER (WHERE workouts = 0) AS really_zero\nFROM (SELECT m.member_id,\n             COUNT(*) AS workouts_counted_as_rows,\n             COUNT(w.workout_id) AS workouts\n      FROM members AS m\n      LEFT JOIN workouts AS w ON w.member_id = m.member_id\n      GROUP BY m.member_id) AS per_member;"
+ },
+ "SBP-B03-C11-Q006-S": {
+  "columns": [
+   "members_listed",
+   "with_zero"
+  ],
+  "rows": [
+   [
+    "24",
+    "16"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS members_listed,\n       COUNT(*) FILTER (WHERE recent_logins = 0) AS with_zero\nFROM (SELECT m.member_id, COUNT(l.login_id) AS recent_logins\n      FROM members AS m\n      LEFT JOIN logins AS l\n             ON l.member_id = m.member_id\n            AND l.logged_in_at >= '2026-03-10'\n      GROUP BY m.member_id) AS per_member;"
+ },
+ "SBP-B03-C11-Q007-S": {
+  "columns": [
+   "manage_nobody"
+  ],
+  "rows": [
+   [
+    "12"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS manage_nobody\nFROM staff AS s\nWHERE NOT EXISTS (SELECT 1 FROM staff AS r WHERE r.manager_id = s.staff_id);"
+ },
+ "SBP-B03-C11-Q008-S": {
+  "columns": [
+   "as_written",
+   "intended"
+  ],
+  "rows": [
+   [
+    "27",
+    "13"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) FILTER (WHERE status = 'paid' OR status = 'refunded'\n                          AND charged_at >= '2026-03-01') AS as_written,\n       COUNT(*) FILTER (WHERE status IN ('paid', 'refunded')\n                          AND charged_at >= '2026-03-01') AS intended\nFROM charges;"
+ },
+ "SBP-B03-C11-Q009-S": {
+  "columns": [
+   "member_id",
+   "paid_charges",
+   "total_paid"
+  ],
+  "rows": [
+   [
+    "301",
+    "3",
+    "36.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.member_id, COUNT(*) AS paid_charges, SUM(c.amount) AS total_paid\nFROM charges AS c\nJOIN subscriptions AS s ON s.subscription_id = c.subscription_id\nWHERE c.status = 'paid' AND s.member_id = 301\nGROUP BY s.member_id;"
+ },
+ "SBP-B03-C11-Q010-S": {
+  "columns": [
+   "plan",
+   "paid_charges",
+   "paid"
+  ],
+  "rows": [
+   [
+    "annual",
+    "5",
+    "600.00"
+   ],
+   [
+    "monthly",
+    "21",
+    "240.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT s.plan, COUNT(*) AS paid_charges, SUM(c.amount) AS paid\nFROM charges AS c\nJOIN subscriptions AS s ON s.subscription_id = c.subscription_id\nWHERE c.status = 'paid'\nGROUP BY s.plan\nORDER BY s.plan;"
+ },
+ "SBP-B03-C11-Q011-S": {
+  "columns": [
+   "subscriptions",
+   "rows_after_join",
+   "avg_per_subscription",
+   "avg_after_join"
+  ],
+  "rows": [
+   [
+    "19",
+    "31",
+    "40.11",
+    "28.84"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (SELECT COUNT(*) FROM subscriptions) AS subscriptions,\n       (SELECT COUNT(*) FROM subscriptions AS s\n        JOIN charges AS c ON c.subscription_id = s.subscription_id) AS rows_after_join,\n       (SELECT ROUND(AVG(price), 2) FROM subscriptions) AS avg_per_subscription,\n       (SELECT ROUND(AVG(s.price), 2) FROM subscriptions AS s\n        JOIN charges AS c ON c.subscription_id = s.subscription_id) AS avg_after_join;"
+ },
+ "SBP-B03-C11-Q012-S": {
+  "columns": [
+   "member_id",
+   "utc_day",
+   "lagos_day"
+  ],
+  "rows": [
+   [
+    "306",
+    "2026-01-31",
+    "2026-02-01"
+   ],
+   [
+    "307",
+    "2026-02-01",
+    "2026-02-01"
+   ],
+   [
+    "308",
+    "2026-02-02",
+    "2026-02-02"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT member_id,\n       signed_up_at::date AS utc_day,\n       (signed_up_at AT TIME ZONE 'Africa/Lagos')::date AS lagos_day\nFROM members\nWHERE signed_up_at >= '2026-01-30' AND signed_up_at < '2026-02-03'\nORDER BY signed_up_at;"
+ },
+ "SBP-B03-C11-Q013-S": {
+  "columns": [
+   "days_with_sales",
+   "total",
+   "avg_over_sales_days",
+   "avg_per_calendar_day"
+  ],
+  "rows": [
+   [
+    "10",
+    "465.00",
+    "46.50",
+    "22.14"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS days_with_sales,\n       SUM(revenue) AS total,\n       ROUND(AVG(revenue), 2) AS avg_over_sales_days,\n       ROUND(SUM(revenue) / 21.0, 2) AS avg_per_calendar_day\nFROM (SELECT charged_at::date AS day, SUM(amount) AS revenue\n      FROM charges\n      WHERE status = 'paid'\n        AND charged_at >= '2026-03-01' AND charged_at < '2026-03-22'\n      GROUP BY 1) AS daily;"
+ },
+ "SBP-B03-C11-Q014-T": {
+  "columns": [
+   "pairs",
+   "subscriptions"
+  ],
+  "rows": [
+   [
+    "494",
+    "19"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT COUNT(*) AS pairs,\n       COUNT(DISTINCT s.subscription_id) AS subscriptions\nFROM subscriptions AS s, charges AS c\nWHERE c.status = 'paid';"
+ },
+ "SBP-B03-C11-Q014-S": {
+  "columns": [
+   "filled",
+   "distinct_dates"
+  ],
+  "rows": [
+   [
+    "19",
+    "17"
+   ]
+  ],
+  "pre": [],
+  "sql": "ALTER TABLE subscriptions ADD COLUMN last_paid_on date;\n\nUPDATE subscriptions AS s\nSET last_paid_on = p.last_paid\nFROM (SELECT subscription_id, MAX(charged_at)::date AS last_paid\n      FROM charges\n      WHERE status = 'paid'\n      GROUP BY subscription_id) AS p\nWHERE p.subscription_id = s.subscription_id;\n\nSELECT COUNT(*) FILTER (WHERE last_paid_on IS NOT NULL) AS filled,\n       COUNT(DISTINCT last_paid_on) AS distinct_dates\nFROM subscriptions;"
+ },
+ "SBP-B03-C11-Q015-S": {
+  "columns": [
+   "bucket",
+   "workouts"
+  ],
+  "rows": [
+   [
+    "long",
+    "8"
+   ],
+   [
+    "medium",
+    "29"
+   ],
+   [
+    "short",
+    "7"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT CASE WHEN minutes >= 60 THEN 'long'\n            WHEN minutes >= 30 THEN 'medium'\n            ELSE 'short' END AS bucket,\n       COUNT(*) AS workouts\nFROM workouts\nGROUP BY 1\nORDER BY MIN(minutes) DESC;"
+ },
+ "SBP-B03-C11-Q016-S": {
+  "columns": [
+   "week_starting",
+   "logins"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "44"
+   ],
+   [
+    "2026-03-08",
+    "30"
+   ]
+  ],
+  "pre": [],
+  "sql": "SELECT (date_trunc('week', logged_in_at + INTERVAL '1 day') - INTERVAL '1 day')::date AS week_starting,\n       COUNT(*) AS logins\nFROM logins\nGROUP BY 1\nORDER BY 1;"
+ },
+ "SBP-B03-C11-Q017-S": {
+  "columns": [
+   "paying_members",
+   "mrr"
+  ],
+  "rows": [
+   [
+    "13",
+    "140.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH active AS (\n  SELECT DISTINCT ON (member_id)\n         member_id, plan, price\n  FROM subscriptions\n  WHERE started_on <= DATE '2026-03-12'\n    AND (ended_on IS NULL OR ended_on > DATE '2026-03-12')\n  ORDER BY member_id, started_on DESC\n)\nSELECT COUNT(*) AS paying_members,\n       ROUND(SUM(CASE plan WHEN 'annual' THEN price / 12 ELSE price END), 2) AS mrr\nFROM active;"
+ },
+ "SBP-B03-C11-Q018-S": {
+  "columns": [
+   "variant",
+   "members",
+   "converted"
+  ],
+  "rows": [
+   [
+    "control",
+    "5",
+    "3"
+   ],
+   [
+    "treatment",
+    "4",
+    "1"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH clean AS (\n  SELECT member_id, MIN(variant) AS variant, MIN(assigned_at) AS assigned_at\n  FROM experiment_assignments\n  WHERE experiment = 'pricing_v2'\n  GROUP BY member_id\n  HAVING COUNT(DISTINCT variant) = 1\n)\nSELECT c.variant,\n       COUNT(*) AS members,\n       COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM app_events AS e\n                                      WHERE e.member_id = c.member_id\n                                        AND e.event_name = 'subscribe'\n                                        AND e.occurred_at > c.assigned_at)) AS converted\nFROM clean AS c\nGROUP BY c.variant\nORDER BY c.variant;"
+ },
+ "SBP-B03-C11-Q019-S": {
+  "columns": [
+   "day",
+   "net_cash",
+   "period_total"
+  ],
+  "rows": [
+   [
+    "2026-03-01",
+    "24.00",
+    "408.00"
+   ],
+   [
+    "2026-03-02",
+    "12.00",
+    "408.00"
+   ],
+   [
+    "2026-03-03",
+    "0.00",
+    "408.00"
+   ],
+   [
+    "2026-03-04",
+    "12.00",
+    "408.00"
+   ],
+   [
+    "2026-03-05",
+    "120.00",
+    "408.00"
+   ],
+   [
+    "2026-03-06",
+    "0.00",
+    "408.00"
+   ],
+   [
+    "2026-03-07",
+    "0.00",
+    "408.00"
+   ],
+   [
+    "2026-03-08",
+    "12.00",
+    "408.00"
+   ],
+   [
+    "2026-03-09",
+    "-12.00",
+    "408.00"
+   ],
+   [
+    "2026-03-10",
+    "240.00",
+    "408.00"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH days AS (\n  SELECT d::date AS day\n  FROM generate_series(DATE '2026-03-01', DATE '2026-03-10', INTERVAL '1 day') AS d\n),\nnet AS (\n  SELECT charged_at::date AS day,\n         SUM(CASE status WHEN 'paid' THEN amount\n                         WHEN 'refunded' THEN -amount\n                         ELSE 0.00 END) AS net_cash\n  FROM charges\n  GROUP BY 1\n)\nSELECT days.day, COALESCE(net.net_cash, 0.00) AS net_cash,\n       SUM(COALESCE(net.net_cash, 0.00)) OVER () AS period_total\nFROM days\nLEFT JOIN net ON net.day = days.day\nORDER BY days.day;"
+ },
+ "SBP-B03-C11-Q020-S": {
+  "columns": [
+   "place",
+   "member_id",
+   "display_name",
+   "yoga_minutes"
+  ],
+  "rows": [
+   [
+    "1",
+    "304",
+    "Dana Weiss",
+    "90"
+   ],
+   [
+    "1",
+    "308",
+    "Hana Ito",
+    "90"
+   ],
+   [
+    "3",
+    "301",
+    "Ava Chen",
+    "60"
+   ],
+   [
+    "3",
+    "312",
+    "Lea Fontaine",
+    "60"
+   ]
+  ],
+  "pre": [],
+  "sql": "WITH totals AS (\n  SELECT e.member_id, m.display_name,\n         COALESCE(SUM(w.minutes), 0) AS yoga_minutes\n  FROM challenge_entries AS e\n  JOIN challenges AS c ON c.challenge_id = e.challenge_id\n  JOIN members AS m ON m.member_id = e.member_id\n  LEFT JOIN workouts AS w\n         ON w.member_id = e.member_id\n        AND w.activity = 'yoga'\n        AND w.started_at >= c.starts_on\n        AND w.started_at < c.ends_on + 1\n  WHERE e.challenge_id = 42\n  GROUP BY e.member_id, m.display_name\n),\nranked AS (\n  SELECT *, RANK() OVER (ORDER BY yoga_minutes DESC) AS place\n  FROM totals\n)\nSELECT place, member_id, display_name, yoga_minutes\nFROM ranked\nWHERE place <= 3\nORDER BY place, member_id;"
+ }
+}
