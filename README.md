@@ -16,7 +16,9 @@
       <b>SQL by Practice</b><br>
       <sub>150 exercises · 50 SQL Detective tasks · 10 business cases</sub>
       <br><br>
-      <a href="https://www.amazon.com/dp/B0HV7GX8HT"><img src="https://img.shields.io/badge/Paperback-Amazon-C4B5FD?style=for-the-badge&logo=amazon&logoColor=111115&labelColor=111115" alt="Buy SQL by Practice on Amazon"></a>
+      <a href="https://www.amazon.com/dp/B0HV7GX8HT"><img src="https://img.shields.io/badge/Buy%20on%20Amazon-Paperback-C4B5FD?style=for-the-badge&labelColor=111115" alt="Buy SQL by Practice on Amazon"></a>
+      <br>
+      <b><a href="https://www.amazon.com/dp/B0HV7GX8HT">Buy on Amazon →</a></b>
       <br>
       <sub><a href="book-01-sql-by-practice/">Companion files</a></sub>
     </td>
@@ -27,7 +29,9 @@
       <b>SQL Problem Solving Workbook</b><br>
       <sub>300 problems · 30 detective cases · hints and full solutions</sub>
       <br><br>
-      <a href="https://www.amazon.com/dp/B0HV77RKNH"><img src="https://img.shields.io/badge/Paperback-Amazon-FCD34D?style=for-the-badge&logo=amazon&logoColor=111115&labelColor=111115" alt="Buy SQL Problem Solving Workbook on Amazon"></a>
+      <a href="https://www.amazon.com/dp/B0HV77RKNH"><img src="https://img.shields.io/badge/Buy%20on%20Amazon-Paperback-FCD34D?style=for-the-badge&labelColor=111115" alt="Buy SQL Problem Solving Workbook on Amazon"></a>
+      <br>
+      <b><a href="https://www.amazon.com/dp/B0HV77RKNH">Buy on Amazon →</a></b>
       <br>
       <sub><a href="book-02-sql-problem-solving-workbook/">Companion files</a></sub>
     </td>
@@ -60,8 +64,8 @@ the expected result of each one. Nothing here is required to use the books.
 
 | Vol. | Book | What it covers | Status |
 |---|---|---|---|
-| 01 | [SQL by Practice](book-01-sql-by-practice/) | Foundation: first SQL skills, 150 exercises, 50 detective tasks, 10 cases. | published |
-| 02 | [SQL Problem Solving Workbook](book-02-sql-problem-solving-workbook/) | 300 practice problems with worked solutions. | published |
+| 01 | [SQL by Practice](book-01-sql-by-practice/) | Foundation: first SQL skills, 150 exercises, 50 detective tasks, 10 cases. | published · [Amazon](https://www.amazon.com/dp/B0HV7GX8HT) |
+| 02 | [SQL Problem Solving Workbook](book-02-sql-problem-solving-workbook/) | 300 practice problems with worked solutions. | published · [Amazon](https://www.amazon.com/dp/B0HV77RKNH) |
 | 03 | [SQL Interview Mastery](book-03-sql-interview-mastery/) | 250 interview questions and 10 mock interviews. | coming soon |
 | 04 | [SQL for Data Analysts](book-04-sql-for-data-analysts/) | 80 analytical exercises and 8 portfolio projects. | planned |
 | 05 | [SQL for Backend Developers](book-05-sql-for-backend-developers/) | 8 implementation labs and 12 production incidents. | planned |
